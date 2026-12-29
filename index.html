@@ -17,7 +17,7 @@
       <span id="current-view">ホーム</span>
       <nav id="menu" hidden>
         <button type="button" data-view="home" aria-pressed="true">ホーム</button>
-        <button type="button" data-view="habits" aria-pressed="false">習慣リスト</button>
+        <button type="button" data-view="habits" aria-pressed="false">タスク設定</button>
         <button type="button" data-view="analysis" aria-pressed="false">分析</button>
       </nav>
     </header>
@@ -32,14 +32,22 @@
 
     <!-- ホーム: 日付を選んで記録する（js/home.js） -->
     <section id="home">
-      <p class="today-banner">今日 <strong id="today-label"></strong></p>
-      <div class="date-field">
-        <label for="past-date">記録する日</label>
-        <input id="past-date" type="date">
-        <button type="button" id="back-today" hidden>今日に戻る</button>
+      <div class="hero">
+        <div class="hero-top">
+          <div class="hero-text">
+            <p class="today-banner">今日 <strong id="today-label"></strong></p>
+            <p id="summary"></p>
+            <p id="home-goal" class="note"></p>
+          </div>
+          <!-- 今日の達成の割合を表す輪。同じ内容は左の文字で読める -->
+          <div id="ring" aria-hidden="true"><span id="ring-text"></span></div>
+        </div>
+        <div class="date-field">
+          <label for="past-date">記録する日</label>
+          <input id="past-date" type="date">
+          <button type="button" id="back-today" hidden>今日に戻る</button>
+        </div>
       </div>
-      <p id="summary"></p>
-      <p id="home-goal" class="note"></p>
       <ul id="home-list"></ul>
       <div id="goal-card">
         <h3>今月の目標</h3>
@@ -51,7 +59,7 @@
       </div>
     </section>
 
-    <!-- 習慣リスト: 追加・削除・曜日・メモ（js/habits.js） -->
+    <!-- タスク設定: 追加・削除・曜日・メモ（js/habits.js） -->
     <section id="habits" hidden>
       <form id="add-form">
         <input id="habit-name" type="text" maxlength="30" placeholder="習慣の名前" aria-label="習慣の名前" autocomplete="off">

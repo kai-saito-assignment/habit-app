@@ -1,11 +1,11 @@
-// 習慣リスト画面: 追加・削除、やる曜日、メモ
+// タスク設定画面: 追加・削除、やる曜日、メモ
 
 const manageList = document.getElementById('manage-list');
 const form = document.getElementById('add-form');
 const input = document.getElementById('habit-name');
 const addWeekdays = document.getElementById('add-weekdays');
 
-// 「習慣リスト」の1件。曜日・メモ・削除を設定する
+// 「タスク設定」の1件。曜日・メモ・削除を設定する
 function createManageItem(habit) {
   const item = document.createElement('li');
   const name = createElement('span', 'name', habit.name);
@@ -51,13 +51,13 @@ function createManageItem(habit) {
   return item;
 }
 
-// 習慣リスト画面を描き直す
+// タスク設定画面を描き直す
 function renderHabits() {
   manageList.replaceChildren(...habits.map(createManageItem));
   input.disabled = !canSave;
 }
 
-// ===== 習慣リストの操作 =====
+// ===== タスク設定の操作 =====
 
 // 「追加」を押したら、新しい習慣を作って保存する
 form.addEventListener('submit', (event) => {

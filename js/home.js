@@ -54,12 +54,20 @@ function renderHome(todayDate) {
   const label = date === todayDate ? '今日' : dateLabel(date);
   const { planned, done } = countToday(habits, date);
   if (habits.length === 0) {
-    summary.textContent = '「習慣リスト」で習慣を追加しましょう';
+    summary.textContent = '「タスク設定」で習慣を追加しましょう';
   } else if (planned === 0) {
     summary.textContent = `${label}はお休みです`;
   } else {
     summary.textContent = `${label}の達成 ${done} / ${planned}`;
   }
+
+  // 輪を、できた割合だけ塗る
+  const ring = document.getElementById('ring');
+  const percent = planned === 0 ? 0 : Math.round((done / planned) * 100);
+  ring.hidden = habits.length === 0;
+  ring.style.setProperty('--percent', `${percent}%`);
+  ring.classList.toggle('complete', percent === 100);
+  document.getElementById('ring-text').textContent = planned === 0 ? '休' : `${percent}%`;
 
   homeList.replaceChildren(...habits.map((habit) => createHomeItem(habit, date, todayDate)));
 }

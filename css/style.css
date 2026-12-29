@@ -1,5 +1,5 @@
 /* AI風のデザイン: 濃紺の背景、紫〜水色のグラデーション、光る効果、半透明のカード */
-/* 上から順に: 色の定義 → 共通の部品 → 見出しとメニュー → ホーム → 習慣リスト → 分析 → 広い画面 */
+/* 上から順に: 色の定義 → 共通の部品 → 見出しとメニュー → ホーム → タスク設定 → 分析 → 広い画面 */
 
 /* 色はここでまとめて決める。変えたいときはこの部分を直す */
 :root {
@@ -321,7 +321,8 @@ li {
 
 .today-banner strong {
   display: block;
-  font-size: 1.5rem;
+  font-size: 1.15rem;
+  white-space: nowrap;
   color: var(--text);
 }
 
@@ -337,7 +338,7 @@ li {
   padding: 0 8px;
 }
 
-/* 習慣リスト */
+/* タスク設定 */
 #add-form {
   display: flex;
   flex-wrap: wrap;
@@ -363,19 +364,41 @@ li {
 }
 
 .weekday {
+  position: relative;
   flex: 1;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  font-size: 0.85rem;
+  min-height: 42px;
+  font-size: 0.9rem;
+  color: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: 999px;
   cursor: pointer;
 }
 
+/* 本物のチェック欄は見えなくして、丸全体を押せるようにする */
 .weekday input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   min-height: 0;
-  accent-color: var(--violet);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.weekday:has(input:checked) {
+  color: #fff;
+  font-weight: bold;
+  background: var(--gradient);
+  border-color: transparent;
+  box-shadow: var(--glow);
+}
+
+.weekday:has(input:focus-visible) {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
 }
 
 .memo {
@@ -652,6 +675,171 @@ tr.total td {
 
 #table-wrap {
   margin-top: 12px;
+}
+
+/* ===== 装飾: 光る枠、輪のグラフ、背景の格子 ===== */
+
+/* 背景にうすい格子を重ねる */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(150, 160, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(150, 160, 255, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(#000, transparent 85%);
+}
+
+/* カードの枠を、紫から水色へのグラデーションにする */
+.hero,
+.habit-button,
+#manage-list li,
+#goal-card,
+.panel,
+.kpi {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(160deg, #181c3d, #0f1228) padding-box,
+    linear-gradient(135deg, rgba(167, 139, 250, 0.85), rgba(120, 130, 220, 0.18) 45%, rgba(34, 211, 238, 0.75)) border-box;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.summary-panel {
+  background:
+    linear-gradient(135deg, #2a1d5c, #10304a) padding-box,
+    linear-gradient(135deg, #a78bfa, #22d3ee) border-box;
+}
+
+/* ホームのいちばん上のカード */
+.hero {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 24px;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hero p {
+  margin: 0 0 6px;
+}
+
+.hero .date-field {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+/* 今日の達成の輪。--percent の分だけ色を塗る */
+#ring {
+  --percent: 0%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #141838 76%, transparent 78%),
+    conic-gradient(var(--violet), var(--cyan) var(--percent), rgba(255, 255, 255, 0.1) 0);
+  filter: drop-shadow(0 0 10px rgba(124, 92, 246, 0.6));
+}
+
+#ring.complete {
+  filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.9));
+}
+
+#ring-text {
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+/* 通算日数はグラデーションの文字 */
+.total-days {
+  width: fit-content;
+  font-size: 2rem;
+  line-height: 1.3;
+  background: linear-gradient(90deg, #fff, #c4b5fd 55%, var(--cyan));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* 右側の「タップ」は丸いラベルにする */
+.mark {
+  padding: 6px 14px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+/* お休みの日は点線の枠にして、光らせない */
+.habit-button:disabled {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed var(--line);
+  box-shadow: none;
+}
+
+.habit-button:disabled .total-days {
+  background: none;
+  color: inherit;
+}
+
+.habit-button[aria-pressed="true"] {
+  background: var(--gradient);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 30px rgba(99, 102, 241, 0.75);
+}
+
+.habit-button[aria-pressed="true"] .total-days {
+  background: none;
+  color: #fff;
+}
+
+#goal-card h3,
+#manage-list .name {
+  padding-left: 10px;
+  border-left: 4px solid var(--cyan);
+}
+
+/* 追加欄 */
+#add-form {
+  padding: 14px;
+  background: rgba(124, 92, 246, 0.1);
+  border: 1px dashed rgba(167, 139, 250, 0.6);
+  border-radius: 20px;
+}
+
+/* メニューの印 */
+nav button[data-view="home"]::before { content: "🏠 "; }
+nav button[data-view="habits"]::before { content: "⚙️ "; }
+nav button[data-view="analysis"]::before { content: "📊 "; }
+
+/* 画面を切り替えたとき、下からすっと出す（動きを減らす設定の人には出さない） */
+@media (prefers-reduced-motion: no-preference) {
+  section {
+    animation: rise 0.35s ease-out;
+  }
+
+  .habit-button {
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .habit-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 10px;
+  }
 }
 
 /* パソコンなど、幅が768px以上の画面は横長にする（スマホには影響しない） */
