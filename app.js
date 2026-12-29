@@ -14,6 +14,7 @@ const tableWrap = document.getElementById('table-wrap');
 let habits = [];
 let canSave = true; // 保存データが読めないときは false にして、上書きを防ぐ
 let shownDate = ''; // いま画面に表示している日付
+const pickedDates = {}; // 習慣ごとの「日付を指定」で選んでいる日（保存はしない）
 let selectedMonth = null; // 分析画面で選んだ月。null は今月
 
 const monthSelect = document.getElementById('month-select');
@@ -159,8 +160,54 @@ function createHabitItem(habit, date) {
     save();
   });
 
-  item.append(name, streak, doneButton, deleteButton, weekdays, memo);
+  item.append(name, streak, doneButton, deleteButton, createPastRecord(habit, date), weekdays, memo);
   return item;
+}
+
+// 入力し忘れた日の記録。日付を選んで「できた」を付ける（もう一度で取り消し）
+function createPastRecord(habit, date) {
+  const box = createElement('div', 'past-record', '');
+
+  const picker = document.createElement('input');
+  picker.type = 'date';
+  picker.min = habit.createdAt;
+  picker.max = date;
+  picker.setAttribute('aria-label', `${habit.name}の記録する日`);
+  const yesterday = previousDay(date);
+  picker.value = pickedDates[habit.id] || (yesterday < habit.createdAt ? date : yesterday);
+
+  const note = createElement('small', 'past-note', '');
+  const button = createButton('', 'past-button', () => {
+    const status = dateStatus(habit, picker.value, today());
+    if (status !== 'open' && status !== 'done') return;
+    habit.doneDates = toggleDate(habit.doneDates, picker.value);
+    save();
+    render();
+  });
+
+  // 選んだ日の状態に合わせて、ボタンと説明を変える
+  const update = () => {
+    const status = dateStatus(habit, picker.value, date);
+    const notes = {
+      empty: '日付を選んでください',
+      future: 'これからの日は記録できません',
+      before: '習慣を追加する前の日は記録できません',
+      rest: 'この日はお休みです',
+      done: 'この日は「できた」を記録済みです',
+      open: 'この日はまだ記録がありません',
+    };
+    note.textContent = notes[status];
+    button.textContent = status === 'done' ? 'この日を取り消す' : 'この日をできた';
+    button.disabled = status !== 'open' && status !== 'done';
+  };
+  picker.addEventListener('input', () => {
+    pickedDates[habit.id] = picker.value;
+    update();
+  });
+  update();
+
+  box.append(createElement('span', 'past-title', '日付を指定して記録'), picker, button, note);
+  return box;
 }
 
 function createKpiCard(title, value, unit, previous) {

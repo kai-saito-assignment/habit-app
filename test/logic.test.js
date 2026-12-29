@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {
   formatDate, previousDay, weekdayOf, isScheduled, changeWeekdays, countStreak, countToday,
   toggleDate, endOfMonth, sameDayLastMonth, summarizeMonth, compareText, cellMark,
-  createSampleHabits, removeSampleHabits, upgradeSamples, listMonths,
+  createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus,
 } = require('../logic.js');
 
 const MON_WED_FRI = [1, 3, 5];
@@ -157,6 +157,17 @@ test('過去の月は、1か月まるごとで前月と比べる', () => {
   const result = summarizeMonth([h], '2026-12-29', '2026-11');
   assert.deepEqual([result.current.planned, result.current.done], [30, 1]);
   assert.deepEqual([result.previous.planned, result.previous.done], [31, 1]);
+});
+
+test('日付を指定した記録: 記録できる日とできない日', () => {
+  const h = habit('2026-12-21', ['2026-12-21'], MON_WED_FRI);
+  const status = (date) => dateStatus(h, date, '2026-12-29');
+  assert.equal(status('2026-12-21'), 'done');
+  assert.equal(status('2026-12-28'), 'open');
+  assert.equal(status('2026-12-27'), 'rest');
+  assert.equal(status('2026-12-20'), 'before');
+  assert.equal(status('2026-12-30'), 'future');
+  assert.equal(status(''), 'empty');
 });
 
 // 画面での確認とは別に、危ない書き方が混ざっていないかも調べる

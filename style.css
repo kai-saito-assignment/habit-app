@@ -234,6 +234,30 @@ th:first-child {
   cursor: pointer;
 }
 
+.past-record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  padding: 8px;
+  background: #f0f4f2;
+  border-radius: 8px;
+}
+
+.past-title,
+.past-note {
+  width: 100%;
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.past-record input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+}
+
 .memo {
   width: 100%;
   padding: 8px;

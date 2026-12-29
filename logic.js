@@ -167,6 +167,15 @@ function cellMark(habit, date, today) {
   return habit.doneDates.includes(date) ? '〇' : '✕';
 }
 
+// 日付を指定して記録するときの、その日の状態
+function dateStatus(habit, date, today) {
+  if (!date) return 'empty';
+  if (date > today) return 'future';
+  if (date < habit.createdAt) return 'before';
+  if (!isScheduled(habit, date)) return 'rest';
+  return habit.doneDates.includes(date) ? 'done' : 'open';
+}
+
 const SAMPLE_VERSION = 2; // サンプルの内容を変えたら増やす
 
 // count か月前の月の1日
@@ -222,6 +231,6 @@ if (typeof module !== 'undefined') {
   module.exports = {
     formatDate, previousDay, weekdayOf, isScheduled, changeWeekdays, countStreak, countToday,
     toggleDate, endOfMonth, sameDayLastMonth, summarizeMonth, compareText, cellMark,
-    createSampleHabits, removeSampleHabits, upgradeSamples, listMonths,
+    createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus,
   };
 }
