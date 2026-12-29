@@ -244,3 +244,34 @@ button:disabled {
   background: #eee;
   cursor: default;
 }
+
+/* パソコンなど、幅が768px以上の画面は横長にする（スマホには影響しない） */
+@media (min-width: 768px) {
+  main {
+    max-width: 1200px;
+    padding: 24px;
+  }
+
+  nav,
+  #add-form {
+    max-width: 480px;
+  }
+
+  /* 習慣のカードを、幅に合わせて横に並べる */
+  #habit-list,
+  #stats-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
+  }
+
+  #habit-list li,
+  #stats-list li {
+    align-content: flex-start;
+    margin-bottom: 0;
+  }
+
+  table {
+    width: 100%;
+  }
+}
