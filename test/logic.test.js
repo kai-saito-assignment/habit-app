@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {
   formatDate, previousDay, weekdayOf, isScheduled, changeWeekdays, countStreak, countToday,
   toggleDate, endOfMonth, sameDayLastMonth, summarizeMonth, compareText, cellMark,
-  createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus,
+  createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus, dayLevel,
 } = require('../logic.js');
 
 const MON_WED_FRI = [1, 3, 5];
@@ -168,6 +168,25 @@ test('日付を指定した記録: 記録できる日とできない日', () => 
   assert.equal(status('2026-12-20'), 'before');
   assert.equal(status('2026-12-30'), 'future');
   assert.equal(status(''), 'empty');
+});
+
+test('サンプル: 最初の月（今日が12月なら9月）はほとんど未達成', () => {
+  const samples = createSampleHabits('2026-12-29');
+  const september = summarizeMonth(samples, '2026-12-29', '2026-09').current;
+  const october = summarizeMonth(samples, '2026-12-29', '2026-10').current;
+  assert.ok(september.done / september.planned < 0.15);
+  assert.ok(october.done / october.planned > 0.5);
+  assert.equal(september.perfectDays <= 2, true);
+});
+
+test('1日の合計の色の濃さ', () => {
+  const habits = [habit('2026-12-01', ['2026-12-02', '2026-12-03']), habit('2026-12-01', ['2026-12-03'])];
+  const level = (date) => dayLevel(habits, date, '2026-12-29');
+  assert.equal(level('2026-12-01'), 0);
+  assert.equal(level('2026-12-02'), 2);
+  assert.equal(level('2026-12-03'), 3);
+  assert.equal(level('2026-12-30'), null);
+  assert.equal(level('2026-11-30'), null);
 });
 
 // 画面での確認とは別に、危ない書き方が混ざっていないかも調べる

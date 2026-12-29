@@ -11,7 +11,8 @@
     <h1>習慣化アプリ</h1>
 
     <nav>
-      <button type="button" data-view="record" aria-pressed="true">記録</button>
+      <button type="button" data-view="home" aria-pressed="true">ホーム</button>
+      <button type="button" data-view="habits" aria-pressed="false">習慣リスト</button>
       <button type="button" data-view="analysis" aria-pressed="false">分析</button>
     </nav>
 
@@ -22,14 +23,30 @@
       <button type="button" id="delete-samples" class="delete-button">サンプルデータを削除</button>
     </div>
 
-    <section id="record">
-      <p id="summary"></p>
-      <ul id="habit-list"></ul>
+    <section id="home">
+      <div class="sub-tabs">
+        <button type="button" data-sub="home-today" aria-pressed="true">今日できた</button>
+        <button type="button" data-sub="home-past" aria-pressed="false">日付を指定してできた</button>
+      </div>
+      <div id="home-today">
+        <p id="summary"></p>
+        <ul id="today-list"></ul>
+      </div>
+      <div id="home-past" hidden>
+        <label class="date-field">記録する日
+          <input id="past-date" type="date">
+        </label>
+        <ul id="past-list"></ul>
+      </div>
+    </section>
+
+    <section id="habits" hidden>
       <form id="add-form">
         <input id="habit-name" type="text" maxlength="30" placeholder="習慣の名前" aria-label="習慣の名前" autocomplete="off">
         <button type="submit">追加</button>
         <div id="add-weekdays" class="weekdays" role="group" aria-label="やる曜日"></div>
       </form>
+      <ul id="manage-list"></ul>
     </section>
 
     <section id="analysis" hidden>
@@ -42,7 +59,7 @@
       <p id="stats-empty">習慣を追加すると、ここに表とグラフが表示されます。</p>
       <div id="details">
         <h3>日ごとの記録</h3>
-        <p class="note">〇 達成　✕ 未達成　ー お休み</p>
+        <p class="note">緑 〇 達成　白 ✕ 未達成　灰 ー お休み<br>「1日の合計」は、できた数が多いほど濃い緑になります</p>
         <div id="table-wrap"></div>
         <h3>習慣ごとの達成日数</h3>
         <ul id="stats-list"></ul>

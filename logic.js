@@ -176,7 +176,16 @@ function dateStatus(habit, date, today) {
   return habit.doneDates.includes(date) ? 'done' : 'open';
 }
 
-const SAMPLE_VERSION = 2; // サンプルの内容を変えたら増やす
+// 表の「1日の合計」の色の濃さ。0（何もできていない）〜3（全部できた）。対象外の日は null
+function dayLevel(habits, date, today) {
+  const { planned, done } = countToday(habits, date);
+  if (date > today || planned === 0) return null;
+  if (done === 0) return 0;
+  if (done === planned) return 3;
+  return done / planned < 0.5 ? 1 : 2;
+}
+
+const SAMPLE_VERSION = 3; // サンプルの内容を変えたら増やす
 
 // count か月前の月の1日
 function firstDayMonthsBefore(today, count) {
@@ -197,9 +206,15 @@ function createSampleHabits(today) {
     };
     let ago = 1;
     for (let date = previousDay(today); date >= createdAt; date = previousDay(date), ago += 1) {
-      // 最近ほど、できなかった日が少ない（前月比に差が出る）
-      const interval = ago > 60 ? 3 : ago > 30 ? 4 : 7;
-      if (isScheduled(habit, date) && (ago + offset) % interval !== 0) habit.doneDates.unshift(date);
+      // 最初の月はほとんど手を付けていない。その後は、最近ほどできる日が増える
+      let isDone;
+      if (date.slice(0, 7) === createdAt.slice(0, 7)) {
+        isDone = (ago + offset) % 11 === 0;
+      } else {
+        const interval = ago > 60 ? 3 : ago > 30 ? 4 : 7;
+        isDone = (ago + offset) % interval !== 0;
+      }
+      if (isScheduled(habit, date) && isDone) habit.doneDates.unshift(date);
     }
     return habit;
   };
@@ -231,6 +246,6 @@ if (typeof module !== 'undefined') {
   module.exports = {
     formatDate, previousDay, weekdayOf, isScheduled, changeWeekdays, countStreak, countToday,
     toggleDate, endOfMonth, sameDayLastMonth, summarizeMonth, compareText, cellMark,
-    createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus,
+    createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus, dayLevel,
   };
 }

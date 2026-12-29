@@ -45,6 +45,7 @@ nav button {
 }
 
 nav button[aria-pressed="true"],
+.sub-tabs button[aria-pressed="true"],
 .done-button[aria-pressed="true"] {
   background: #1f7a54;
   border-color: #1f7a54;
@@ -189,8 +190,12 @@ th:first-child {
   text-overflow: ellipsis;
 }
 
-.today {
+thead th.today {
   background: #fff6d6;
+}
+
+td.today {
+  box-shadow: inset 0 0 0 2px #e0a800;
 }
 
 .bar {
@@ -234,28 +239,82 @@ th:first-child {
   cursor: pointer;
 }
 
-.past-record {
+.sub-tabs {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  width: 100%;
   gap: 8px;
-  padding: 8px;
-  background: #f0f4f2;
-  border-radius: 8px;
+  margin-top: 16px;
 }
 
-.past-title,
-.past-note {
-  width: 100%;
-  font-size: 0.8rem;
-  color: #555;
+.sub-tabs button {
+  flex: 1;
 }
 
-.past-record input {
+.date-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.date-field input {
+  padding: 0 8px;
+}
+
+.info {
   flex: 1;
   min-width: 0;
-  padding: 0 8px;
+}
+
+.info .name {
+  display: block;
+}
+
+#manage-list .name {
+  flex: 1;
+  width: auto;
+}
+
+/* 表のマスの色。できた日が多いほど緑が集まって見える */
+td.done {
+  background: #216e39;
+  color: #fff;
+}
+
+td.missed {
+  background: #fff;
+  color: #999;
+}
+
+td.rest {
+  background: #ebedf0;
+  color: #777;
+}
+
+td.blank {
+  background: #fff;
+}
+
+td.level-0 {
+  background: #fff;
+  color: #999;
+}
+
+td.level-1 {
+  background: #9be9a8;
+}
+
+td.level-2 {
+  background: #40c463;
+}
+
+td.level-3 {
+  background: #216e39;
+  color: #fff;
+}
+
+tr.total th,
+tr.total td {
+  border-top: 2px solid #8a9a92;
 }
 
 .memo {
@@ -314,14 +373,18 @@ small.stat-line {
   }
 
   /* 習慣のカードを、幅に合わせて横に並べる */
-  #habit-list,
+  #today-list,
+  #past-list,
+  #manage-list,
   #stats-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 12px;
   }
 
-  #habit-list li,
+  #today-list li,
+  #past-list li,
+  #manage-list li,
   #stats-list li {
     align-content: flex-start;
     margin-bottom: 0;
@@ -335,4 +398,12 @@ small.stat-line {
   thead th {
     min-width: 24px;
   }
+}
+
+/* スマホでもボタンの文字が折り返さないようにする */
+nav button,
+.sub-tabs button {
+  padding: 0 4px;
+  font-size: 0.9rem;
+  white-space: nowrap;
 }
