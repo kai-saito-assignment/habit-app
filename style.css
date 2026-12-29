@@ -175,10 +175,18 @@ thead th small {
 th:first-child {
   position: sticky;
   left: 0;
-  min-width: 96px;
-  max-width: 96px;
-  overflow-wrap: anywhere;
+  white-space: nowrap; /* 習慣の列は改行しない */
+  text-align: left;
+  padding: 6px 8px;
   background: #eef3f0;
+}
+
+/* 長い名前は改行せず「…」で省略する */
+.table-name {
+  display: block;
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .today {
@@ -245,6 +253,30 @@ button:disabled {
   cursor: default;
 }
 
+.month-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+select {
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 1rem;
+  border: 1px solid #bbc5c0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.stat-line {
+  width: 100%;
+}
+
+small.stat-line {
+  color: #555;
+}
+
 /* パソコンなど、幅が768px以上の画面は横長にする（スマホには影響しない） */
 @media (min-width: 768px) {
   main {
@@ -273,5 +305,10 @@ button:disabled {
 
   table {
     width: 100%;
+  }
+
+  td,
+  thead th {
+    min-width: 24px;
   }
 }

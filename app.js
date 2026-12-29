@@ -14,6 +14,9 @@ const tableWrap = document.getElementById('table-wrap');
 let habits = [];
 let canSave = true; // 保存データが読めないときは false にして、上書きを防ぐ
 let shownDate = ''; // いま画面に表示している日付
+let selectedMonth = null; // 分析画面で選んだ月。null は今月
+
+const monthSelect = document.getElementById('month-select');
 
 function today() {
   return formatDate(new Date());
@@ -47,6 +50,12 @@ function load() {
     if (text === null) {
       habits = createSampleHabits(today());
       save();
+    } else {
+      const upgraded = upgradeSamples(habits, today());
+      if (upgraded.some((habit, i) => habit !== habits[i])) {
+        habits = upgraded;
+        save();
+      }
     }
   } catch (error) {
     habits = [];
@@ -167,22 +176,28 @@ function createKpiCard(title, value, unit, previous) {
 function createStatItem(habit) {
   const item = document.createElement('li');
   const name = createElement('span', 'name', habit.name);
-  const count = createElement('span', '', `${habit.days}日中 ${habit.done}日`);
+  const count = createElement('span', 'stat-line', `設定 ${habit.planned}日 ／ 達成 ${habit.done}日`);
+
+  const [year, month, day] = habit.createdAt.split('-').map(Number);
+  const weekdays = WEEKDAY_ORDER.filter((d) => habit.weekdays.includes(d)).map((d) => WEEKDAY_NAMES[d]);
+  const setting = createElement(
+    'small', 'stat-line', `開始日 ${year}/${month}/${day}　曜日 ${weekdays.join('・')}`,
+  );
 
   // 棒グラフ: 外側の枠の中で、達成した割合だけ内側を塗る
   const bar = createElement('div', 'bar', '');
   bar.setAttribute('aria-hidden', 'true'); // 同じ内容は上の文字で読める
   const fill = createElement('div', 'bar-fill', '');
-  fill.style.width = `${habit.days === 0 ? 0 : (habit.done / habit.days) * 100}%`;
+  fill.style.width = `${habit.planned === 0 ? 0 : (habit.done / habit.planned) * 100}%`;
   bar.append(fill);
 
-  item.append(name, count, bar);
+  item.append(name, count, bar, setting);
   return item;
 }
 
 // 表計算ソフトのような表。縦が習慣、横が日付と曜日
-function createMonthTable(date) {
-  const dates = datesOfMonthUntil(endOfMonth(date));
+function createMonthTable(date, month) {
+  const dates = datesOfMonthUntil(endOfMonth(`${month}-01`));
   const table = document.createElement('table');
   const cellClass = (day) => (day === date ? 'today' : '');
 
@@ -200,7 +215,11 @@ function createMonthTable(date) {
   const body = table.createTBody();
   habits.forEach((habit) => {
     const row = body.insertRow();
-    row.append(createElement('th', '', habit.name));
+    const nameCell = createElement('th', '', '');
+    const label = createElement('span', 'table-name', habit.name);
+    label.title = habit.name; // 長くて省略されたときは、ここで全体を見られる
+    nameCell.append(label);
+    row.append(nameCell);
     dates.forEach((day) => {
       row.append(createElement('td', cellClass(day), cellMark(habit, day, date)));
     });
@@ -214,9 +233,24 @@ function scrollToToday() {
   if (cell) tableWrap.scrollLeft = cell.offsetLeft + cell.offsetWidth - tableWrap.clientWidth;
 }
 
+function renderMonthOptions(months, month) {
+  monthSelect.replaceChildren(...months.map((value) => {
+    const [year, number] = value.split('-').map(Number);
+    const option = createElement('option', '', `${year}年${number}月`);
+    option.value = value;
+    return option;
+  }));
+  monthSelect.value = month;
+}
+
 function renderAnalysis(date) {
-  const { month, current, previous, previousEnd, perHabit } = summarizeMonth(habits, date);
-  document.getElementById('month-title').textContent = `${month}月のまとめ`;
+  const months = listMonths(habits, date);
+  if (!months.includes(selectedMonth)) selectedMonth = null;
+  const shownMonth = selectedMonth || date.slice(0, 7);
+  renderMonthOptions(months, shownMonth);
+
+  const { year, month, current, previous, previousEnd, perHabit } = summarizeMonth(habits, date, shownMonth);
+  document.getElementById('month-title').textContent = `${year}年${month}月のまとめ`;
 
   const [, previousMonth, previousDayNumber] = previousEnd.split('-').map(Number);
   document.getElementById('compare-note').textContent =
@@ -231,7 +265,8 @@ function renderAnalysis(date) {
   const empty = perHabit.length === 0;
   document.getElementById('stats-empty').hidden = !empty;
   document.getElementById('details').hidden = empty;
-  tableWrap.replaceChildren(createMonthTable(date));
+  tableWrap.replaceChildren(createMonthTable(date, shownMonth));
+  tableWrap.scrollLeft = 0;
   document.getElementById('stats-list').replaceChildren(...perHabit.map(createStatItem));
   scrollToToday();
 }
@@ -284,6 +319,11 @@ document.getElementById('delete-samples').addEventListener('click', () => {
   habits = removeSampleHabits(habits);
   save();
   render();
+});
+
+monthSelect.addEventListener('change', () => {
+  selectedMonth = monthSelect.value === today().slice(0, 7) ? null : monthSelect.value;
+  renderAnalysis(today());
 });
 
 // 「記録」と「分析」の切り替え

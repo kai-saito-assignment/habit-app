@@ -110,17 +110,41 @@ function countPeriod(habits, dates) {
   return total;
 }
 
-function summarizeMonth(habits, today) {
-  const dates = datesOfMonthUntil(today);
-  const previousEnd = sameDayLastMonth(today);
+// 前の月の末日
+function endOfPreviousMonth(dateText) {
+  const [year, month] = dateText.split('-').map(Number);
+  return formatDate(new Date(year, month - 1, 0));
+}
+
+// 記録がある月の一覧（'YYYY-MM'、新しい順）。いちばん古い習慣の追加月から今月まで
+function listMonths(habits, today) {
+  const oldest = habits.reduce((min, habit) => (habit.createdAt < min ? habit.createdAt : min), today);
+  const months = [today.slice(0, 7)];
+  let date = today;
+  while (date.slice(0, 7) > oldest.slice(0, 7)) {
+    date = endOfPreviousMonth(date);
+    months.push(date.slice(0, 7));
+  }
+  return months;
+}
+
+// month（'YYYY-MM'）の集計。
+// 今月は今日までを前月の同じ日までと比べ、過去の月は1か月まるごと同士で比べる
+function summarizeMonth(habits, today, month = today.slice(0, 7)) {
+  const isCurrent = month === today.slice(0, 7);
+  const end = isCurrent ? today : endOfMonth(`${month}-01`);
+  const previousEnd = isCurrent ? sameDayLastMonth(today) : endOfPreviousMonth(end);
+  const dates = datesOfMonthUntil(end);
 
   const perHabit = habits.map((habit) => {
     const { planned, done } = countPeriod([habit], dates);
-    return { name: habit.name, done, days: planned };
+    const days = weekdaysOn(habit, end);
+    return { name: habit.name, done, planned, createdAt: habit.createdAt, weekdays: days };
   });
 
   return {
-    month: Number(today.slice(5, 7)),
+    year: Number(month.slice(0, 4)),
+    month: Number(month.slice(5, 7)),
     current: countPeriod(habits, dates),
     previous: countPeriod(habits, datesOfMonthUntil(previousEnd)),
     previousEnd,
@@ -143,37 +167,49 @@ function cellMark(habit, date, today) {
   return habit.doneDates.includes(date) ? '〇' : '✕';
 }
 
-// 今日から n 日前の日付
-function daysBefore(today, n) {
-  let day = today;
-  for (let i = 0; i < n; i += 1) day = previousDay(day);
-  return day;
+const SAMPLE_VERSION = 2; // サンプルの内容を変えたら増やす
+
+// count か月前の月の1日
+function firstDayMonthsBefore(today, count) {
+  const [year, month] = today.split('-').map(Number);
+  return formatDate(new Date(year, month - 1 - count, 1));
 }
 
 // 初めて開いたときに表示する、架空のサンプル。
-// 今日を基準に作り、前月比が出るように前の月の記録も入れる。今日の分は未達成にする
+// 3か月前の1日から昨日までの記録を、今日を基準に作る。今日の分は未達成にする
 function createSampleHabits(today) {
-  // ago = 何日前か。isDone が true の日を達成済みにする
-  const sample = (id, name, memo, days, startAgo, isDone) => {
-    const createdAt = daysBefore(today, startAgo);
+  const createdAt = firstDayMonthsBefore(today, 3);
+
+  // offset は、習慣ごとに「できなかった日」をずらすための数
+  const sample = (id, name, memo, days, offset) => {
     const habit = {
-      id, name, memo, isSample: true, createdAt, schedules: [{ from: createdAt, days }],
+      id, name, memo, isSample: true, sampleVersion: SAMPLE_VERSION, createdAt,
+      schedules: [{ from: createdAt, days }], doneDates: [],
     };
-    habit.doneDates = Array.from({ length: startAgo }, (_, i) => startAgo - i)
-      .filter(isDone)
-      .map((ago) => daysBefore(today, ago))
-      .filter((date) => isScheduled(habit, date));
+    let ago = 1;
+    for (let date = previousDay(today); date >= createdAt; date = previousDay(date), ago += 1) {
+      // 最近ほど、できなかった日が少ない（前月比に差が出る）
+      const interval = ago > 60 ? 3 : ago > 30 ? 4 : 7;
+      if (isScheduled(habit, date) && (ago + offset) % interval !== 0) habit.doneDates.unshift(date);
+    }
     return habit;
   };
 
   return [
-    sample('sample-1', '読書（サンプル）', '寝る前に10ページ', ALL_WEEKDAYS, 65,
-      (ago) => (ago > 29 ? ago % 3 !== 0 : ago !== 13 && ago !== 21)),
-    sample('sample-2', 'ストレッチ（サンプル）', 'お風呂のあと5分', [1, 3, 5], 65,
-      (ago) => ago % 4 !== 0),
-    sample('sample-3', '早起き（サンプル）', '6時半に起きる', [1, 2, 3, 4, 5], 9,
-      (ago) => ago !== 4 && ago !== 7),
+    sample('sample-1', '読書（サンプル）', '寝る前に10ページ', [1, 2, 3, 4, 5, 6], 0), // 日曜はお休み
+    sample('sample-2', 'ストレッチ（サンプル）', 'お風呂のあと5分', [1, 3, 5], 2), // 月水金
+    sample('sample-3', '早起き（サンプル）', '6時半に起きる', [1, 2, 3, 4, 5], 4), // 土日はお休み
   ];
+}
+
+// 保存されている古い内容のサンプルを、新しい内容に入れ替える。
+// 削除したサンプルは戻さず、自分で追加した習慣は変えない
+function upgradeSamples(habits, today) {
+  const latest = createSampleHabits(today);
+  return habits.map((habit) => {
+    if (!habit.isSample || habit.sampleVersion === SAMPLE_VERSION) return habit;
+    return latest.find((sample) => sample.id === habit.id) || habit;
+  });
 }
 
 // サンプルだけを取り除く（自分で追加した習慣は残す）
@@ -186,6 +222,6 @@ if (typeof module !== 'undefined') {
   module.exports = {
     formatDate, previousDay, weekdayOf, isScheduled, changeWeekdays, countStreak, countToday,
     toggleDate, endOfMonth, sameDayLastMonth, summarizeMonth, compareText, cellMark,
-    createSampleHabits, removeSampleHabits,
+    createSampleHabits, removeSampleHabits, upgradeSamples, listMonths,
   };
 }

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {
   formatDate, previousDay, weekdayOf, isScheduled, changeWeekdays, countStreak, countToday,
   toggleDate, endOfMonth, sameDayLastMonth, summarizeMonth, compareText, cellMark,
-  createSampleHabits, removeSampleHabits,
+  createSampleHabits, removeSampleHabits, upgradeSamples, listMonths,
 } = require('../logic.js');
 
 const MON_WED_FRI = [1, 3, 5];
@@ -92,7 +92,7 @@ test('途中で追加した習慣は追加日から数え、追加前の日に�
   ];
   const result = summarizeMonth(habits, '2026-12-03');
   assert.deepEqual(result.current, { planned: 4, done: 3, perfectDays: 2 });
-  assert.equal(result.perHabit[1].days, 1);
+  assert.equal(result.perHabit[1].planned, 1);
 });
 
 test('習慣が0個の日は「全部できた日」に数えない', () => {
@@ -129,6 +129,34 @@ test('サンプル: 今日は未達成で、前月比に使う記録がある', 
 test('サンプル削除: 自分で追加した習慣は残る', () => {
   const mine = habit('2026-12-29', []);
   assert.deepEqual(removeSampleHabits([...createSampleHabits('2026-12-29'), mine]), [mine]);
+});
+
+test('サンプル: 3か月前の1日から始まり、どれもお休みの曜日がある', () => {
+  for (const sample of createSampleHabits('2026-12-29')) {
+    assert.equal(sample.createdAt, '2026-09-01');
+    assert.ok(sample.schedules[0].days.length < 7);
+  }
+});
+
+test('古いサンプルだけ入れ替える。削除した分は戻さず、自分の習慣は変えない', () => {
+  const old = { id: 'sample-2', name: '古い', isSample: true, createdAt: '2026-12-01', doneDates: [] };
+  const mine = habit('2026-12-29', []);
+  const result = upgradeSamples([old, mine], '2026-12-29');
+  assert.equal(result.length, 2);
+  assert.equal(result[0].createdAt, '2026-09-01');
+  assert.equal(result[1], mine);
+});
+
+test('月の一覧: いちばん古い習慣の月から今月まで', () => {
+  assert.deepEqual(listMonths([habit('2026-11-20', [])], '2027-01-05'), ['2027-01', '2026-12', '2026-11']);
+  assert.deepEqual(listMonths([], '2027-01-05'), ['2027-01']);
+});
+
+test('過去の月は、1か月まるごとで前月と比べる', () => {
+  const h = habit('2026-10-01', ['2026-10-31', '2026-11-30']);
+  const result = summarizeMonth([h], '2026-12-29', '2026-11');
+  assert.deepEqual([result.current.planned, result.current.done], [30, 1]);
+  assert.deepEqual([result.previous.planned, result.previous.done], [31, 1]);
 });
 
 // 画面での確認とは別に、危ない書き方が混ざっていないかも調べる
