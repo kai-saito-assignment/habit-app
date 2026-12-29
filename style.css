@@ -55,6 +55,23 @@ nav button[aria-pressed="true"],
   color: #b00020;
 }
 
+#sample-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 12px;
+  background: #fff6d6;
+  border-radius: 12px;
+}
+
+/* display を指定した要素は、hidden でも隠れるようにする */
+#sample-notice[hidden] {
+  display: none;
+}
+
 #summary {
   font-weight: bold;
 }

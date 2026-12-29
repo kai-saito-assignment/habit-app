@@ -3,7 +3,24 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   formatDate, previousDay, countStreak, countDoneOn, toggleDate, summarizeMonth,
+  createSampleHabits, removeSampleHabits,
 } = require('../logic.js');
+
+test('サンプル: 今日は未達成で、月初でも連続日数が表示される', () => {
+  const samples = createSampleHabits('2027-01-01');
+  assert.equal(samples.length, 3);
+  assert.equal(countDoneOn(samples, '2027-01-01'), 0);
+  for (const sample of samples) {
+    assert.ok(countStreak(sample.doneDates, '2027-01-01') > 0);
+    assert.ok(sample.doneDates.every((date) => date >= sample.createdAt));
+  }
+});
+
+test('サンプル削除: 自分で追加した習慣は残る', () => {
+  const mine = habit('2026-12-29', []);
+  const result = removeSampleHabits([...createSampleHabits('2026-12-29'), mine]);
+  assert.deepEqual(result, [mine]);
+});
 
 // テスト用の架空の習慣を作る
 function habit(createdAt, doneDates) {

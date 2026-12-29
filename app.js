@@ -35,6 +35,12 @@ function load() {
     habits = data.habits;
     canSave = true;
     message.textContent = '';
+    // 保存がまだ無い（初めて開いた）ときだけ、サンプルを入れる。
+    // 削除した後は空の一覧が保存されるので、サンプルは戻らない
+    if (text === null) {
+      habits = createSampleHabits(today());
+      save();
+    }
   } catch (error) {
     habits = [];
     canSave = false;
@@ -135,6 +141,7 @@ function render() {
 
   list.replaceChildren(...habits.map((habit) => createHabitItem(habit, shownDate)));
   input.disabled = !canSave;
+  document.getElementById('sample-notice').hidden = !habits.some((habit) => habit.isSample);
   renderAnalysis(shownDate);
 }
 
@@ -150,6 +157,14 @@ form.addEventListener('submit', (event) => {
     doneDates: [],
   });
   input.value = '';
+  save();
+  render();
+});
+
+document.getElementById('delete-samples').addEventListener('click', () => {
+  const ok = confirm('サンプルの習慣をすべて削除しますか？\nサンプルの記録も集計から消えます。自分で追加した習慣は残ります。');
+  if (!ok) return;
+  habits = removeSampleHabits(habits);
   save();
   render();
 });

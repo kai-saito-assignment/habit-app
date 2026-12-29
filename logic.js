@@ -69,9 +69,43 @@ function summarizeMonth(habits, today) {
   return { month: Number(today.slice(5, 7)), totalDone, perfectDays, perHabit };
 }
 
+// 今日から n 日前の日付
+function daysBefore(today, n) {
+  let day = today;
+  for (let i = 0; i < n; i += 1) day = previousDay(day);
+  return day;
+}
+
+// 初めて開いたときに表示する、架空のサンプル。
+// 今日を基準に作るので、いつ開いてもグラフと連続日数が表示される。今日の分は未達成にする
+function createSampleHabits(today) {
+  // ago = 何日前か。isDone が true の日を達成済みにする
+  const sample = (id, name, startAgo, isDone) => ({
+    id,
+    name,
+    isSample: true,
+    createdAt: daysBefore(today, startAgo),
+    doneDates: Array.from({ length: startAgo }, (_, i) => startAgo - i)
+      .filter(isDone)
+      .map((ago) => daysBefore(today, ago)),
+  });
+
+  return [
+    sample('sample-1', '読書（サンプル）', 30, (ago) => ago !== 13 && ago !== 21),
+    sample('sample-2', 'ストレッチ（サンプル）', 30, (ago) => ago % 4 !== 0),
+    sample('sample-3', '早起き（サンプル）', 9, (ago) => ago !== 4 && ago !== 7),
+  ];
+}
+
+// サンプルだけを取り除く（自分で追加した習慣は残す）
+function removeSampleHabits(habits) {
+  return habits.filter((habit) => !habit.isSample);
+}
+
 // Node.js のテストから読み込めるようにする（ブラウザでは何もしない）
 if (typeof module !== 'undefined') {
   module.exports = {
     formatDate, previousDay, countStreak, countDoneOn, toggleDate, datesOfMonthUntil, summarizeMonth,
+    createSampleHabits, removeSampleHabits,
   };
 }
