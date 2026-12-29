@@ -110,23 +110,79 @@ h2 {
   font-size: 1.2rem;
 }
 
-.totals {
+#kpis {
   display: flex;
   gap: 8px;
 }
 
-.totals div {
+.kpi {
   flex: 1;
-  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 4px;
   background: #fff;
   border-radius: 12px;
   text-align: center;
+  font-size: 0.85rem;
 }
 
-.totals dd {
-  margin: 4px 0 0;
-  font-size: 1.6rem;
-  font-weight: bold;
+.kpi strong {
+  font-size: 1.5rem;
+}
+
+.note {
+  font-size: 0.8rem;
+  color: #555;
+}
+
+/* 表は横にスクロールする */
+#table-wrap {
+  position: relative;
+  overflow-x: auto;
+  background: #fff;
+}
+
+table {
+  border-collapse: separate; /* collapse だと固定した列の横に文字がはみ出る */
+  border-spacing: 0;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+th,
+td {
+  min-width: 30px;
+  padding: 6px 2px;
+  border-right: 1px solid #cfd8d3;
+  border-bottom: 1px solid #cfd8d3;
+}
+
+thead th {
+  border-top: 1px solid #cfd8d3;
+}
+
+th:first-child {
+  border-left: 1px solid #cfd8d3;
+}
+
+thead th small {
+  display: block;
+  font-weight: normal;
+}
+
+/* 習慣名の列は、横にスクロールしても残す */
+th:first-child {
+  position: sticky;
+  left: 0;
+  min-width: 96px;
+  max-width: 96px;
+  overflow-wrap: anywhere;
+  background: #eef3f0;
+}
+
+.today {
+  background: #fff6d6;
 }
 
 .bar {
@@ -151,4 +207,40 @@ h2 {
   flex: 1;
   min-width: 0;
   padding: 0 12px;
+}
+
+.weekdays {
+  display: flex;
+  width: 100%;
+  gap: 4px;
+}
+
+.weekday {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.memo {
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+  border: 1px solid #bbc5c0;
+  border-radius: 8px;
+  resize: vertical;
+}
+
+#add-form {
+  flex-wrap: wrap;
+}
+
+button:disabled {
+  color: #777;
+  background: #eee;
+  cursor: default;
 }

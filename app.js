@@ -1,12 +1,15 @@
 // 画面の操作と、保存・読み込みを行うファイル
 
 const STORAGE_KEY = 'habit-app';
+const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // 画面では月曜日から並べる
 
 const message = document.getElementById('message');
 const summary = document.getElementById('summary');
 const list = document.getElementById('habit-list');
 const form = document.getElementById('add-form');
 const input = document.getElementById('habit-name');
+const addWeekdays = document.getElementById('add-weekdays');
+const tableWrap = document.getElementById('table-wrap');
 
 let habits = [];
 let canSave = true; // 保存データが読めないときは false にして、上書きを防ぐ
@@ -16,13 +19,17 @@ function today() {
   return formatDate(new Date());
 }
 
+// 保存データの形を確かめる（memo と schedules は、古いデータには無い）
 function isHabit(item) {
   return item !== null
     && typeof item === 'object'
     && typeof item.id === 'string'
     && typeof item.name === 'string'
     && typeof item.createdAt === 'string'
-    && Array.isArray(item.doneDates);
+    && Array.isArray(item.doneDates)
+    && (item.memo === undefined || typeof item.memo === 'string')
+    && (item.schedules === undefined || (Array.isArray(item.schedules)
+      && item.schedules.every((s) => s && typeof s.from === 'string' && Array.isArray(s.days))));
 }
 
 function load() {
@@ -57,33 +64,53 @@ function save() {
   }
 }
 
-// ボタンを作る。文字は textContent で入れるので、タグとして動かない
+// 要素を作る。文字は textContent で入れるので、タグとして動かない
+function createElement(tag, className, text) {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  return element;
+}
+
 function createButton(text, className, onClick) {
-  const button = document.createElement('button');
+  const button = createElement('button', className, text);
   button.type = 'button';
-  button.className = className;
-  button.textContent = text;
   button.addEventListener('click', onClick);
   return button;
 }
 
+// 曜日のチェックボックスを container に並べる
+function fillWeekdays(container, checkedDays) {
+  const labels = WEEKDAY_ORDER.map((day) => {
+    const label = createElement('label', 'weekday', '');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.value = String(day);
+    box.checked = checkedDays.includes(day);
+    label.append(box, createElement('span', '', WEEKDAY_NAMES[day]));
+    return label;
+  });
+  container.replaceChildren(...labels);
+}
+
+function checkedWeekdays(container) {
+  return [...container.querySelectorAll('input:checked')].map((box) => Number(box.value));
+}
+
 function createHabitItem(habit, date) {
   const item = document.createElement('li');
+  const name = createElement('span', 'name', habit.name);
+  const streak = createElement('span', 'streak', `連続${countStreak(habit, date)}日`);
 
-  const name = document.createElement('span');
-  name.className = 'name';
-  name.textContent = habit.name;
-
-  const streak = document.createElement('span');
-  streak.className = 'streak';
-  streak.textContent = `連続${countStreak(habit.doneDates, date)}日`;
-
-  const done = habit.doneDates.includes(date);
-  const doneButton = createButton(done ? '✓ できた' : 'できた', 'done-button', () => {
+  const scheduled = isScheduled(habit, date);
+  const done = scheduled && habit.doneDates.includes(date);
+  const doneText = !scheduled ? '今日はお休み' : done ? '✓ できた' : 'できた';
+  const doneButton = createButton(doneText, 'done-button', () => {
     habit.doneDates = toggleDate(habit.doneDates, today());
     save();
     render();
   });
+  doneButton.disabled = !scheduled;
   doneButton.setAttribute('aria-pressed', String(done));
 
   const deleteButton = createButton('削除', 'delete-button', () => {
@@ -94,26 +121,58 @@ function createHabitItem(habit, date) {
     render();
   });
 
-  item.append(name, streak, doneButton, deleteButton);
+  const weekdays = createElement('div', 'weekdays', '');
+  weekdays.setAttribute('role', 'group');
+  weekdays.setAttribute('aria-label', 'やる曜日');
+  const latest = habit.schedules ? habit.schedules[habit.schedules.length - 1].days : ALL_WEEKDAYS;
+  fillWeekdays(weekdays, latest);
+  weekdays.addEventListener('change', () => {
+    const days = checkedWeekdays(weekdays);
+    if (days.length === 0) {
+      alert('曜日は1つ以上選んでください。');
+    } else {
+      habit.schedules = changeWeekdays(habit, days, today());
+      save();
+    }
+    render();
+  });
+
+  const memo = document.createElement('textarea');
+  memo.className = 'memo';
+  memo.rows = 2;
+  memo.maxLength = 200;
+  memo.placeholder = 'メモ';
+  memo.setAttribute('aria-label', 'メモ');
+  memo.value = habit.memo || '';
+  // 入力のたびに保存する。画面は描き直さない（入力中の位置がずれないように）
+  memo.addEventListener('input', () => {
+    habit.memo = memo.value;
+    save();
+  });
+
+  item.append(name, streak, doneButton, deleteButton, weekdays, memo);
   return item;
+}
+
+function createKpiCard(title, value, unit, previous) {
+  const card = createElement('div', 'kpi', '');
+  card.append(
+    createElement('span', '', title),
+    createElement('strong', '', `${value}${unit}`),
+    createElement('small', '', compareText(value, previous)),
+  );
+  return card;
 }
 
 function createStatItem(habit) {
   const item = document.createElement('li');
-
-  const name = document.createElement('span');
-  name.className = 'name';
-  name.textContent = habit.name;
-
-  const count = document.createElement('span');
-  count.textContent = `${habit.days}日中 ${habit.done}日`;
+  const name = createElement('span', 'name', habit.name);
+  const count = createElement('span', '', `${habit.days}日中 ${habit.done}日`);
 
   // 棒グラフ: 外側の枠の中で、達成した割合だけ内側を塗る
-  const bar = document.createElement('div');
-  bar.className = 'bar';
+  const bar = createElement('div', 'bar', '');
   bar.setAttribute('aria-hidden', 'true'); // 同じ内容は上の文字で読める
-  const fill = document.createElement('div');
-  fill.className = 'bar-fill';
+  const fill = createElement('div', 'bar-fill', '');
   fill.style.width = `${habit.days === 0 ? 0 : (habit.done / habit.days) * 100}%`;
   bar.append(fill);
 
@@ -121,22 +180,72 @@ function createStatItem(habit) {
   return item;
 }
 
+// 表計算ソフトのような表。縦が習慣、横が日付と曜日
+function createMonthTable(date) {
+  const dates = datesOfMonthUntil(endOfMonth(date));
+  const table = document.createElement('table');
+  const cellClass = (day) => (day === date ? 'today' : '');
+
+  const head = table.createTHead().insertRow();
+  head.append(createElement('th', '', '習慣'));
+  dates.forEach((day) => {
+    const th = createElement('th', cellClass(day), '');
+    th.append(
+      createElement('span', '', String(Number(day.slice(8)))),
+      createElement('small', '', WEEKDAY_NAMES[weekdayOf(day)]),
+    );
+    head.append(th);
+  });
+
+  const body = table.createTBody();
+  habits.forEach((habit) => {
+    const row = body.insertRow();
+    row.append(createElement('th', '', habit.name));
+    dates.forEach((day) => {
+      row.append(createElement('td', cellClass(day), cellMark(habit, day, date)));
+    });
+  });
+  return table;
+}
+
+// 表の「今日」の列が見えるように、横の位置を合わせる
+function scrollToToday() {
+  const cell = tableWrap.querySelector('th.today');
+  if (cell) tableWrap.scrollLeft = cell.offsetLeft + cell.offsetWidth - tableWrap.clientWidth;
+}
+
 function renderAnalysis(date) {
-  const result = summarizeMonth(habits, date);
-  document.getElementById('month-title').textContent = `${result.month}月のまとめ`;
-  document.getElementById('total-done').textContent = `${result.totalDone}回`;
-  document.getElementById('perfect-days').textContent = `${result.perfectDays}日`;
-  document.getElementById('stats-empty').hidden = result.perHabit.length > 0;
-  document.getElementById('stats-list').replaceChildren(...result.perHabit.map(createStatItem));
+  const { month, current, previous, previousEnd, perHabit } = summarizeMonth(habits, date);
+  document.getElementById('month-title').textContent = `${month}月のまとめ`;
+
+  const [, previousMonth, previousDayNumber] = previousEnd.split('-').map(Number);
+  document.getElementById('compare-note').textContent =
+    `前月比は ${previousMonth}/1〜${previousMonth}/${previousDayNumber} との比較です`;
+
+  document.getElementById('kpis').replaceChildren(
+    createKpiCard('設定した件数', current.planned, '件', previous.planned),
+    createKpiCard('達成した件数', current.done, '件', previous.done),
+    createKpiCard('全部できた日', current.perfectDays, '日', previous.perfectDays),
+  );
+
+  const empty = perHabit.length === 0;
+  document.getElementById('stats-empty').hidden = !empty;
+  document.getElementById('details').hidden = empty;
+  tableWrap.replaceChildren(createMonthTable(date));
+  document.getElementById('stats-list').replaceChildren(...perHabit.map(createStatItem));
+  scrollToToday();
 }
 
 function render() {
   shownDate = today();
 
+  const { planned, done } = countToday(habits, shownDate);
   if (habits.length === 0) {
     summary.textContent = '習慣を追加しましょう';
+  } else if (planned === 0) {
+    summary.textContent = '今日はお休みです';
   } else {
-    summary.textContent = `今日の達成 ${countDoneOn(habits, shownDate)} / ${habits.length}`;
+    summary.textContent = `今日の達成 ${done} / ${planned}`;
   }
 
   list.replaceChildren(...habits.map((habit) => createHabitItem(habit, shownDate)));
@@ -148,15 +257,23 @@ function render() {
 form.addEventListener('submit', (event) => {
   event.preventDefault(); // ページの再読み込みを止める
   const name = input.value.trim();
+  const days = checkedWeekdays(addWeekdays);
   if (name === '' || !canSave) return;
+  if (days.length === 0) {
+    alert('曜日は1つ以上選んでください。');
+    return;
+  }
 
   habits.push({
     id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     name,
+    memo: '',
     createdAt: today(),
+    schedules: [{ from: today(), days }],
     doneDates: [],
   });
   input.value = '';
+  fillWeekdays(addWeekdays, ALL_WEEKDAYS);
   save();
   render();
 });
@@ -178,6 +295,7 @@ tabs.forEach((tab) => {
       other.setAttribute('aria-pressed', String(selected));
       document.getElementById(other.dataset.view).hidden = !selected;
     });
+    scrollToToday(); // 隠れている間は位置を合わせられないので、表示した後に行う
   });
 });
 
@@ -194,5 +312,6 @@ window.addEventListener('storage', () => {
   render();
 });
 
+fillWeekdays(addWeekdays, ALL_WEEKDAYS);
 load();
 render();

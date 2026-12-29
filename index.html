@@ -28,17 +28,22 @@
       <form id="add-form">
         <input id="habit-name" type="text" maxlength="30" placeholder="習慣の名前" aria-label="習慣の名前" autocomplete="off">
         <button type="submit">追加</button>
+        <div id="add-weekdays" class="weekdays" role="group" aria-label="やる曜日"></div>
       </form>
     </section>
 
     <section id="analysis" hidden>
       <h2 id="month-title"></h2>
-      <dl class="totals">
-        <div><dt>今月できた回数</dt><dd id="total-done"></dd></div>
-        <div><dt>全部できた日</dt><dd id="perfect-days"></dd></div>
-      </dl>
-      <p id="stats-empty">習慣を追加すると、ここにグラフが表示されます。</p>
-      <ul id="stats-list"></ul>
+      <div id="kpis"></div>
+      <p id="compare-note" class="note"></p>
+      <p id="stats-empty">習慣を追加すると、ここに表とグラフが表示されます。</p>
+      <div id="details">
+        <h3>日ごとの記録</h3>
+        <p class="note">〇 達成　✕ 未達成　ー お休み</p>
+        <div id="table-wrap"></div>
+        <h3>習慣ごとの達成日数</h3>
+        <ul id="stats-list"></ul>
+      </div>
     </section>
   </main>
 
