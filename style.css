@@ -1,12 +1,40 @@
+/* AI風のデザイン: 濃紺の背景、紫〜水色のグラデーション、光る効果、半透明のカード */
+
+/* 色はここでまとめて決める。変えたいときはこの部分を直す */
+:root {
+  color-scheme: dark; /* 日付や選択欄の部品も暗い色にする */
+  --bg: #090b1a;
+  --card: rgba(255, 255, 255, 0.06);
+  --line: rgba(150, 160, 255, 0.24);
+  --text: #eef0ff;
+  --sub: #a7acd1;
+  --violet: #8b5cf6;
+  --cyan: #22d3ee;
+  --gradient: linear-gradient(135deg, #7c3aed, #4f46e5 50%, #0891b2);
+  --glow: 0 0 18px rgba(124, 92, 246, 0.55);
+  --danger: #ff8fa3;
+
+  /* 表とカレンダー: できなければ白っぽく、できるほど色が濃くなる */
+  --heat-0: #e9e9f6;
+  --heat-1: #a5b4fc;
+  --heat-2: #7c6cf2;
+  --heat-3: #6d28d9;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: sans-serif;
-  background: #f5f7f6;
-  color: #222;
+  min-height: 100vh;
+  font-family: system-ui, "Yu Gothic UI", "Hiragino Sans", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 10% -5%, rgba(124, 58, 237, 0.38), transparent 42%),
+    radial-gradient(circle at 100% 15%, rgba(8, 145, 178, 0.28), transparent 40%),
+    var(--bg);
+  background-attachment: fixed;
 }
 
 main {
@@ -15,45 +43,109 @@ main {
   padding: 16px;
 }
 
+/* 見出し */
 h1 {
-  font-size: 1.4rem;
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  width: fit-content;
+  background: linear-gradient(90deg, #c4b5fd, var(--cyan));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
 
-/* 指で押しやすい大きさにする */
-button,
-input {
-  min-height: 44px;
+h1::before {
+  content: "✦ ";
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+h3 {
   font-size: 1rem;
-  border-radius: 8px;
-  border: 1px solid #bbc5c0;
+  color: #c9ccf5;
+}
+
+/* 入力欄とボタン。指で押しやすい大きさにする */
+button,
+input,
+select,
+.memo {
+  font: inherit;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+button,
+input,
+select {
+  min-height: 44px;
 }
 
 button {
   padding: 0 14px;
-  background: #fff;
-  color: #222;
   cursor: pointer;
 }
 
-nav {
+button:hover:not(:disabled) {
+  border-color: var(--cyan);
+}
+
+button:disabled {
+  color: #7b809f;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+input::placeholder,
+.memo::placeholder {
+  color: var(--sub);
+}
+
+select {
+  padding: 0 8px;
+  background: #171a33;
+}
+
+/* 画面とタブの切り替え */
+nav,
+.sub-tabs {
   display: flex;
   gap: 8px;
 }
 
-nav button {
+.sub-tabs {
+  margin-top: 16px;
+}
+
+nav button,
+.sub-tabs button {
   flex: 1;
+  padding: 0 4px;
+  font-size: 0.9rem;
+  white-space: nowrap;
 }
 
 nav button[aria-pressed="true"],
 .sub-tabs button[aria-pressed="true"],
-.done-button[aria-pressed="true"] {
-  background: #1f7a54;
-  border-color: #1f7a54;
+.done-button[aria-pressed="true"],
+#add-form button {
+  background: var(--gradient);
+  border-color: transparent;
   color: #fff;
+  box-shadow: var(--glow);
 }
 
+/* お知らせ */
 #message {
-  color: #b00020;
+  color: var(--danger);
 }
 
 #sample-notice {
@@ -62,10 +154,11 @@ nav button[aria-pressed="true"],
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 12px;
   padding: 12px;
-  background: #fff6d6;
-  border-radius: 12px;
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-radius: 16px;
 }
 
 /* display を指定した要素は、hidden でも隠れるようにする */
@@ -73,10 +166,7 @@ nav button[aria-pressed="true"],
   display: none;
 }
 
-#summary {
-  font-weight: bold;
-}
-
+/* カードの一覧 */
 ul {
   list-style: none;
   padding: 0;
@@ -87,10 +177,11 @@ li {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
-  padding: 12px;
-  background: #fff;
-  border-radius: 12px;
+  margin-bottom: 10px;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
 }
 
 .name {
@@ -99,127 +190,118 @@ li {
   font-weight: bold;
 }
 
-.streak {
+.info {
   flex: 1;
+  min-width: 0;
+}
+
+.info .name {
+  display: block;
 }
 
 .delete-button {
-  color: #b00020;
+  color: var(--danger);
 }
 
-h2 {
-  font-size: 1.2rem;
+#summary {
+  font-weight: bold;
 }
 
-#kpis {
+/* ホーム: 行全体が押せる大きなボタン */
+#today-list li {
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.habit-button {
   display: flex;
+  align-items: center;
   gap: 8px;
-}
-
-.kpi {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 4px;
-  background: #fff;
-  border-radius: 12px;
-  text-align: center;
-  font-size: 0.85rem;
-}
-
-.kpi strong {
-  font-size: 1.5rem;
-}
-
-.note {
-  font-size: 0.8rem;
-  color: #555;
-}
-
-/* 表は横にスクロールする */
-#table-wrap {
-  position: relative;
-  overflow-x: auto;
-  background: #fff;
-}
-
-table {
-  border-collapse: separate; /* collapse だと固定した列の横に文字がはみ出る */
-  border-spacing: 0;
-  font-size: 0.85rem;
-  text-align: center;
-}
-
-th,
-td {
-  min-width: 30px;
-  padding: 6px 2px;
-  border-right: 1px solid #cfd8d3;
-  border-bottom: 1px solid #cfd8d3;
-}
-
-thead th {
-  border-top: 1px solid #cfd8d3;
-}
-
-th:first-child {
-  border-left: 1px solid #cfd8d3;
-}
-
-thead th small {
-  display: block;
-  font-weight: normal;
-}
-
-/* 習慣名の列は、横にスクロールしても残す */
-th:first-child {
-  position: sticky;
-  left: 0;
-  white-space: nowrap; /* 習慣の列は改行しない */
-  text-align: left;
-  padding: 6px 8px;
-  background: #eef3f0;
-}
-
-/* 長い名前は改行せず「…」で省略する */
-.table-name {
-  display: block;
-  max-width: 12em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-thead th.today {
-  background: #fff6d6;
-}
-
-td.today {
-  box-shadow: inset 0 0 0 2px #e0a800;
-}
-
-.bar {
   width: 100%;
-  height: 12px;
-  background: #e1e7e4;
-  border-radius: 6px;
-  overflow: hidden;
+  min-height: 100px;
+  padding: 14px 18px;
+  text-align: left;
+  border-radius: 20px;
 }
 
-.bar-fill {
-  height: 100%;
-  background: #1f7a54;
+.habit-button .info > * {
+  display: block;
+  overflow-wrap: anywhere;
 }
 
+.habit-button small {
+  color: var(--sub);
+}
+
+.total-days {
+  font-size: 1.7rem;
+}
+
+.mark {
+  font-weight: bold;
+  white-space: nowrap;
+  color: var(--cyan);
+}
+
+.habit-button:disabled .mark {
+  color: inherit;
+}
+
+.habit-button[aria-pressed="true"] {
+  background: var(--gradient);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 0 28px rgba(99, 102, 241, 0.65);
+}
+
+.habit-button[aria-pressed="true"] small,
+.habit-button[aria-pressed="true"] .mark {
+  color: #fff;
+}
+
+/* 押した瞬間に少しはずむ（動きを減らす設定の人には出さない） */
+@media (prefers-reduced-motion: no-preference) {
+  .habit-button.pop {
+    animation: pop 0.35s ease-out;
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.04);
+  }
+}
+
+/* 日付を指定する欄 */
+.date-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.date-field input {
+  padding: 0 8px;
+}
+
+/* 習慣リスト */
 #add-form {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+  margin-top: 16px;
 }
 
 #habit-name {
   flex: 1;
   min-width: 0;
   padding: 0 12px;
+}
+
+#manage-list .name {
+  flex: 1;
+  width: auto;
 }
 
 .weekdays {
@@ -239,103 +321,18 @@ td.today {
   cursor: pointer;
 }
 
-.sub-tabs {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.sub-tabs button {
-  flex: 1;
-}
-
-.date-field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.date-field input {
-  padding: 0 8px;
-}
-
-.info {
-  flex: 1;
-  min-width: 0;
-}
-
-.info .name {
-  display: block;
-}
-
-#manage-list .name {
-  flex: 1;
-  width: auto;
-}
-
-/* 表のマスの色。できた日が多いほど緑が集まって見える */
-td.done {
-  background: #216e39;
-  color: #fff;
-}
-
-td.missed {
-  background: #fff;
-  color: #999;
-}
-
-td.rest {
-  background: #ebedf0;
-  color: #777;
-}
-
-td.blank {
-  background: #fff;
-}
-
-td.level-0 {
-  background: #fff;
-  color: #999;
-}
-
-td.level-1 {
-  background: #9be9a8;
-}
-
-td.level-2 {
-  background: #40c463;
-}
-
-td.level-3 {
-  background: #216e39;
-  color: #fff;
-}
-
-tr.total th,
-tr.total td {
-  border-top: 2px solid #8a9a92;
+.weekday input {
+  min-height: 0;
+  accent-color: var(--violet);
 }
 
 .memo {
   width: 100%;
-  padding: 8px;
-  font: inherit;
-  border: 1px solid #bbc5c0;
-  border-radius: 8px;
+  padding: 8px 10px;
   resize: vertical;
 }
 
-#add-form {
-  flex-wrap: wrap;
-}
-
-button:disabled {
-  color: #777;
-  background: #eee;
-  cursor: default;
-}
-
+/* 分析: 月の切り替え、ひとこと、数字のカード */
 .month-filter {
   display: flex;
   align-items: center;
@@ -343,21 +340,166 @@ button:disabled {
   margin-top: 16px;
 }
 
-select {
-  min-height: 44px;
-  padding: 0 8px;
-  font-size: 1rem;
-  border: 1px solid #bbc5c0;
-  border-radius: 8px;
-  background: #fff;
+#month-word {
+  font-size: 1.5rem;
+  font-weight: bold;
+  width: fit-content;
+  background: linear-gradient(90deg, #c4b5fd, var(--cyan));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
 
+#kpis {
+  display: flex;
+  gap: 8px;
+}
+
+.kpi {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 4px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.kpi strong {
+  font-size: 1.6rem;
+  color: var(--cyan);
+}
+
+.note {
+  font-size: 0.8rem;
+  color: var(--sub);
+}
+
+/* 分析: カレンダー */
+#calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  max-width: 420px;
+  text-align: center;
+}
+
+.week-name {
+  font-size: 0.8rem;
+  color: var(--sub);
+}
+
+.day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+
+.day.level-0 { background: var(--heat-0); color: #555a78; }
+.day.level-1 { background: var(--heat-1); color: #1e1b4b; }
+.day.level-2 { background: var(--heat-2); color: #fff; }
+.day.level-3 { background: var(--heat-3); color: #fff; box-shadow: var(--glow); }
+.day.level-none { background: var(--card); color: var(--sub); }
+.day.is-today { outline: 2px solid var(--cyan); outline-offset: 1px; }
+
+/* 分析: 棒グラフ */
 .stat-line {
   width: 100%;
 }
 
 small.stat-line {
-  color: #555;
+  color: var(--sub);
+}
+
+.bar {
+  width: 100%;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--violet), var(--cyan));
+}
+
+/* 分析: 日ごとの表。横にスクロールする */
+#table-wrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: separate; /* collapse だと固定した列の横に文字がはみ出る */
+  border-spacing: 0;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+th,
+td {
+  min-width: 30px;
+  padding: 6px 2px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+thead th {
+  border-top: 1px solid var(--line);
+  background: #141731;
+}
+
+thead th small {
+  display: block;
+  font-weight: normal;
+  color: var(--sub);
+}
+
+/* 習慣名の列は改行せず、横にスクロールしても残す */
+th:first-child {
+  position: sticky;
+  left: 0;
+  padding: 6px 8px;
+  border-left: 1px solid var(--line);
+  background: #191d3d;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* 長い名前は「…」で省略する */
+.table-name {
+  display: block;
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+td.done { background: var(--heat-3); color: #fff; }
+td.missed { background: var(--heat-0); color: #7a7f9c; }
+td.rest { background: #1c2040; color: var(--sub); }
+td.level-0 { background: var(--heat-0); color: #555a78; }
+td.level-1 { background: var(--heat-1); color: #1e1b4b; }
+td.level-2 { background: var(--heat-2); color: #fff; }
+td.level-3 { background: var(--heat-3); color: #fff; }
+
+thead th.today {
+  background: #0e5668;
+}
+
+td.today {
+  box-shadow: inset 0 0 0 2px var(--cyan);
+}
+
+tr.total th,
+tr.total td {
+  border-top: 2px solid var(--violet);
 }
 
 /* パソコンなど、幅が768px以上の画面は横長にする（スマホには影響しない） */
@@ -399,98 +541,3 @@ small.stat-line {
     min-width: 24px;
   }
 }
-
-/* スマホでもボタンの文字が折り返さないようにする */
-nav button,
-.sub-tabs button {
-  padding: 0 4px;
-  font-size: 0.9rem;
-  white-space: nowrap;
-}
-
-/* ホーム: 行全体が押せる大きなボタン */
-.habit-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 96px;
-  padding: 12px 16px;
-  text-align: left;
-  border: 2px solid #bbc5c0;
-  border-radius: 16px;
-}
-
-#today-list li {
-  padding: 0;
-  background: none;
-}
-
-.habit-button .info > * {
-  display: block;
-  overflow-wrap: anywhere;
-}
-
-.total-days {
-  font-size: 1.6rem;
-}
-
-.mark {
-  font-weight: bold;
-  white-space: nowrap;
-}
-
-.habit-button[aria-pressed="true"] {
-  background: #1f7a54;
-  border-color: #1f7a54;
-  color: #fff;
-}
-
-/* 押した瞬間に少しはずむ（動きを減らす設定の人には出さない） */
-@media (prefers-reduced-motion: no-preference) {
-  .habit-button.pop {
-    animation: pop 0.35s ease-out;
-  }
-}
-
-@keyframes pop {
-  40% {
-    transform: scale(1.04);
-  }
-}
-
-#month-word {
-  font-size: 1.4rem;
-  font-weight: bold;
-  color: #1f7a54;
-}
-
-#calendar {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-  max-width: 420px;
-  text-align: center;
-}
-
-.week-name {
-  font-size: 0.8rem;
-  color: #555;
-}
-
-.day {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1;
-  border: 1px solid #dde4e0;
-  border-radius: 8px;
-  font-size: 0.85rem;
-}
-
-.day.level-0 { background: #fff; }
-.day.level-1 { background: #9be9a8; }
-.day.level-2 { background: #40c463; }
-.day.level-3 { background: #216e39; color: #fff; }
-.day.level-none { background: #f0f2f1; color: #888; }
-.day.is-today { outline: 3px solid #e0a800; }
