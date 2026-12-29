@@ -1,3 +1,7 @@
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: sans-serif;
@@ -9,4 +13,89 @@ main {
   max-width: 480px;
   margin: 0 auto;
   padding: 16px;
+}
+
+h1 {
+  font-size: 1.4rem;
+}
+
+/* 指で押しやすい大きさにする */
+button,
+input {
+  min-height: 44px;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 1px solid #bbc5c0;
+}
+
+button {
+  padding: 0 14px;
+  background: #fff;
+  color: #222;
+  cursor: pointer;
+}
+
+nav {
+  display: flex;
+  gap: 8px;
+}
+
+nav button {
+  flex: 1;
+}
+
+nav button[aria-pressed="true"],
+.done-button[aria-pressed="true"] {
+  background: #1f7a54;
+  border-color: #1f7a54;
+  color: #fff;
+}
+
+#message {
+  color: #b00020;
+}
+
+#summary {
+  font-weight: bold;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 12px;
+  background: #fff;
+  border-radius: 12px;
+}
+
+.name {
+  width: 100%;
+  overflow-wrap: anywhere; /* 長い名前を折り返す */
+  font-weight: bold;
+}
+
+.streak {
+  flex: 1;
+}
+
+.delete-button {
+  color: #b00020;
+}
+
+#add-form {
+  display: flex;
+  gap: 8px;
+}
+
+#habit-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
 }

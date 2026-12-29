@@ -9,7 +9,29 @@
 <body>
   <main>
     <h1>習慣化アプリ</h1>
-    <p>準備中です。</p>
+
+    <nav>
+      <button type="button" data-view="record" aria-pressed="true">記録</button>
+      <button type="button" data-view="analysis" aria-pressed="false">分析</button>
+    </nav>
+
+    <p id="message" role="alert"></p>
+
+    <section id="record">
+      <p id="summary"></p>
+      <ul id="habit-list"></ul>
+      <form id="add-form">
+        <input id="habit-name" type="text" maxlength="30" placeholder="習慣の名前" aria-label="習慣の名前" autocomplete="off">
+        <button type="submit">追加</button>
+      </form>
+    </section>
+
+    <section id="analysis" hidden>
+      <p>分析画面は準備中です。</p>
+    </section>
   </main>
+
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
