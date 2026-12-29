@@ -115,18 +115,12 @@ select {
 }
 
 /* 画面とタブの切り替え */
-nav,
-.sub-tabs {
+nav {
   display: flex;
   gap: 8px;
 }
 
-.sub-tabs {
-  margin-top: 16px;
-}
-
-nav button,
-.sub-tabs button {
+nav button {
   flex: 1;
   padding: 0 4px;
   font-size: 0.9rem;
@@ -134,8 +128,6 @@ nav button,
 }
 
 nav button[aria-pressed="true"],
-.sub-tabs button[aria-pressed="true"],
-.done-button[aria-pressed="true"],
 #add-form button {
   background: var(--gradient);
   border-color: transparent;
@@ -208,7 +200,7 @@ li {
 }
 
 /* ホーム: 行全体が押せる大きなボタン */
-#today-list li {
+#home-list li {
   padding: 0;
   background: none;
   border: none;
@@ -274,8 +266,20 @@ li {
 }
 
 /* 日付を指定する欄 */
+.today-banner {
+  margin-bottom: 0;
+  color: var(--sub);
+}
+
+.today-banner strong {
+  display: block;
+  font-size: 1.5rem;
+  color: var(--text);
+}
+
 .date-field {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 16px;
@@ -540,8 +544,7 @@ tr.total td {
   }
 
   /* 習慣のカードを、幅に合わせて横に並べる */
-  #today-list,
-  #past-list,
+  #home-list,
   #manage-list,
   #stats-list {
     display: grid;
@@ -549,8 +552,7 @@ tr.total td {
     gap: 12px;
   }
 
-  #today-list li,
-  #past-list li,
+  #home-list li,
   #manage-list li,
   #stats-list li {
     align-content: flex-start;

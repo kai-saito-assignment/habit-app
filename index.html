@@ -24,21 +24,15 @@
     </div>
 
     <section id="home">
-      <div class="sub-tabs">
-        <button type="button" data-sub="home-today" aria-pressed="true">今日できた</button>
-        <button type="button" data-sub="home-past" aria-pressed="false">日付を指定してできた</button>
+      <p class="today-banner">今日 <strong id="today-label"></strong></p>
+      <div class="date-field">
+        <label for="past-date">記録する日</label>
+        <input id="past-date" type="date">
+        <button type="button" id="back-today" hidden>今日に戻る</button>
       </div>
-      <div id="home-today">
-        <p id="summary"></p>
-        <p id="home-goal" class="note"></p>
-        <ul id="today-list"></ul>
-      </div>
-      <div id="home-past" hidden>
-        <label class="date-field">記録する日
-          <input id="past-date" type="date">
-        </label>
-        <ul id="past-list"></ul>
-      </div>
+      <p id="summary"></p>
+      <p id="home-goal" class="note"></p>
+      <ul id="home-list"></ul>
     </section>
 
     <section id="habits" hidden>

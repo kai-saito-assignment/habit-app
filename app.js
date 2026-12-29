@@ -5,8 +5,7 @@ const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // 画面では月曜日から並�
 
 const message = document.getElementById('message');
 const summary = document.getElementById('summary');
-const todayList = document.getElementById('today-list');
-const pastList = document.getElementById('past-list');
+const homeList = document.getElementById('home-list');
 const pastDate = document.getElementById('past-date');
 const manageList = document.getElementById('manage-list');
 const form = document.getElementById('add-form');
@@ -21,7 +20,7 @@ const goalInput = document.getElementById('goal-input');
 let canSave = true; // 保存データが読めないときは false にして、上書きを防ぐ
 let shownDate = ''; // いま画面に表示している日付
 let justDone = ''; // 直前に「できた」を押した習慣（押した手ごたえを出すため）
-let pickedDate = ''; // 「日付を指定」で選んでいる日（保存はしない）
+let pickedDate = ''; // ホームで選んでいる過去の日。空なら今日（保存はしない）
 let selectedMonth = null; // 分析画面で選んだ月。null は今月
 
 const monthSelect = document.getElementById('month-select');
@@ -123,64 +122,66 @@ function checkedWeekdays(container) {
   return [...container.querySelectorAll('input:checked')].map((box) => Number(box.value));
 }
 
-// 「できた」ボタン。押すと、指定した日の記録と取り消しを切り替える
-function createDoneButton(habit, date, status) {
-  const texts = { done: '✓ できた', open: 'できた', rest: 'お休み', before: '追加前' };
-  const button = createButton(texts[status] || 'できた', 'done-button', () => {
-    habit.doneDates = toggleDate(habit.doneDates, date);
-    save();
-    render();
-  });
-  button.disabled = status !== 'open' && status !== 'done';
-  button.setAttribute('aria-pressed', String(status === 'done'));
-  return button;
-}
-
-// ホーム「今日」の1件。行全体が大きなボタン
-function createTodayItem(habit, date) {
-  const status = dateStatus(habit, date, date);
+// ホームの1件。行全体が大きなボタンで、選んでいる日の記録と取り消しをする
+function createHomeItem(habit, date, todayDate) {
+  const status = dateStatus(habit, date, todayDate);
   const done = status === 'done';
   const total = countTotal(habit);
 
   const item = document.createElement('li');
   const button = createButton('', 'habit-button', () => {
-    justDone = habit.doneDates.includes(date) ? '' : habit.id;
+    justDone = done ? '' : habit.id;
     habit.doneDates = toggleDate(habit.doneDates, date);
     save();
     render();
     justDone = '';
   });
-  button.disabled = status === 'rest';
+  button.disabled = status !== 'open' && status !== 'done';
   button.setAttribute('aria-pressed', String(done));
   if (habit.id === justDone) button.classList.add('pop');
 
   const info = createElement('span', 'info', '');
   info.append(
     createElement('span', 'name', habit.name),
-    createElement('strong', 'total-days', done ? `通算${total}日目！` : `通算${total}日`),
-    createElement('small', '', streakText(habit, date)),
+    createElement('strong', 'total-days', done && date === todayDate ? `通算${total}日目！` : `通算${total}日`),
+    createElement('small', '', streakText(habit, todayDate)),
   );
-  const mark = done ? '✓ できた' : status === 'rest' ? 'お休み' : 'タップ';
-  button.append(info, createElement('span', 'mark', mark));
+  const marks = { done: '✓ できた', open: 'タップ', rest: 'お休み', before: '追加前' };
+  button.append(info, createElement('span', 'mark', marks[status]));
   item.append(button);
   return item;
 }
 
-// ホーム「日付を指定」。入力し忘れた日の記録に使う
-function renderPast(date) {
-  const oldest = habits.reduce((min, habit) => (habit.createdAt < min ? habit.createdAt : min), date);
-  pastDate.min = oldest;
-  pastDate.max = date;
-  if (!pickedDate) pickedDate = previousDay(date) < oldest ? date : previousDay(date);
-  pastDate.value = pickedDate;
+// 例: 12月29日（火）
+function dateLabel(date) {
+  const [, month, day] = date.split('-').map(Number);
+  return `${month}月${day}日（${WEEKDAY_NAMES[weekdayOf(date)]}）`;
+}
 
-  pastList.replaceChildren(...habits.map((habit) => {
-    const item = document.createElement('li');
-    const info = createElement('div', 'info', '');
-    info.append(createElement('span', 'name', habit.name));
-    item.append(info, createDoneButton(habit, pickedDate, dateStatus(habit, pickedDate, date)));
-    return item;
-  }));
+// ホーム画面。日付を選ぶと、その日の記録を付けられる（最初は今日）
+function renderHome(todayDate) {
+  const oldest = habits.reduce((min, habit) => (habit.createdAt < min ? habit.createdAt : min), todayDate);
+  if (pickedDate < oldest || pickedDate >= todayDate) pickedDate = '';
+  const date = pickedDate || todayDate;
+
+  document.getElementById('today-label').textContent = `${todayDate.slice(0, 4)}年${dateLabel(todayDate)}`;
+  pastDate.min = oldest;
+  pastDate.max = todayDate;
+  // 入力の途中は書き換えない
+  if (document.activeElement !== pastDate) pastDate.value = date;
+  document.getElementById('back-today').hidden = date === todayDate;
+
+  const label = date === todayDate ? '今日' : dateLabel(date);
+  const { planned, done } = countToday(habits, date);
+  if (habits.length === 0) {
+    summary.textContent = '「習慣リスト」で習慣を追加しましょう';
+  } else if (planned === 0) {
+    summary.textContent = `${label}はお休みです`;
+  } else {
+    summary.textContent = `${label}の達成 ${done} / ${planned}`;
+  }
+
+  homeList.replaceChildren(...habits.map((habit) => createHomeItem(habit, date, todayDate)));
 }
 
 // 「習慣リスト」の1件。曜日・メモ・削除を設定する
@@ -402,22 +403,12 @@ function renderAnalysis(date) {
 function render() {
   shownDate = today();
 
-  const { planned, done } = countToday(habits, shownDate);
-  if (habits.length === 0) {
-    summary.textContent = '「習慣リスト」で習慣を追加しましょう';
-  } else if (planned === 0) {
-    summary.textContent = '今日はお休みです';
-  } else {
-    summary.textContent = `今日の達成 ${done} / ${planned}`;
-  }
-
   // ホームにも、今月の目標までの残りを出す
   const goal = goalFor(goals, shownDate.slice(0, 7));
   const monthDone = summarizeMonth(habits, shownDate).current.done;
   document.getElementById('home-goal').textContent = goal === 0 ? '' : goalText(goal, monthDone, true);
 
-  todayList.replaceChildren(...habits.map((habit) => createTodayItem(habit, shownDate)));
-  renderPast(shownDate);
+  renderHome(shownDate);
   manageList.replaceChildren(...habits.map(createManageItem));
   input.disabled = !canSave;
   document.getElementById('sample-notice').hidden = !habits.some((habit) => habit.isSample);
@@ -425,8 +416,16 @@ function render() {
 }
 
 pastDate.addEventListener('input', () => {
-  pickedDate = pastDate.value;
-  renderPast(today());
+  const value = pastDate.value;
+  // 範囲の外や入力の途中の値は使わない
+  if (value < pastDate.min || value > pastDate.max) return;
+  pickedDate = value === today() ? '' : value;
+  renderHome(today());
+});
+pastDate.addEventListener('blur', () => renderHome(today()));
+document.getElementById('back-today').addEventListener('click', () => {
+  pickedDate = '';
+  renderHome(today());
 });
 
 form.addEventListener('submit', (event) => {
@@ -494,7 +493,6 @@ function setupTabs(attribute, onChange) {
   });
 }
 setupTabs('data-view', scrollToToday); // 隠れている間は位置を合わせられないので、表示した後に行う
-setupTabs('data-sub', () => {});
 
 // 開いたまま日付が変わったら表示を更新する
 function refreshIfDateChanged() {
