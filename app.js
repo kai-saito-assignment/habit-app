@@ -17,6 +17,7 @@ const tableWrap = document.getElementById('table-wrap');
 let habits = [];
 let canSave = true; // 保存データが読めないときは false にして、上書きを防ぐ
 let shownDate = ''; // いま画面に表示している日付
+let justDone = ''; // 直前に「できた」を押した習慣（押した手ごたえを出すため）
 let pickedDate = ''; // 「日付を指定」で選んでいる日（保存はしない）
 let selectedMonth = null; // 分析画面で選んだ月。null は今月
 
@@ -123,15 +124,33 @@ function createDoneButton(habit, date, status) {
   return button;
 }
 
-// ホーム「今日」の1行
+// ホーム「今日」の1件。行全体が大きなボタン
 function createTodayItem(habit, date) {
+  const status = dateStatus(habit, date, date);
+  const done = status === 'done';
+  const total = countTotal(habit);
+
   const item = document.createElement('li');
-  const info = createElement('div', 'info', '');
+  const button = createButton('', 'habit-button', () => {
+    justDone = habit.doneDates.includes(date) ? '' : habit.id;
+    habit.doneDates = toggleDate(habit.doneDates, date);
+    save();
+    render();
+    justDone = '';
+  });
+  button.disabled = status === 'rest';
+  button.setAttribute('aria-pressed', String(done));
+  if (habit.id === justDone) button.classList.add('pop');
+
+  const info = createElement('span', 'info', '');
   info.append(
     createElement('span', 'name', habit.name),
-    createElement('small', '', `連続${countStreak(habit, date)}日`),
+    createElement('strong', 'total-days', done ? `通算${total}日目！` : `通算${total}日`),
+    createElement('small', '', streakText(habit, date)),
   );
-  item.append(info, createDoneButton(habit, date, dateStatus(habit, date, date)));
+  const mark = done ? '✓ できた' : status === 'rest' ? 'お休み' : 'タップ';
+  button.append(info, createElement('span', 'mark', mark));
+  item.append(button);
   return item;
 }
 
@@ -280,6 +299,29 @@ function scrollToToday() {
   if (cell) tableWrap.scrollLeft = cell.offsetLeft + cell.offsetWidth - tableWrap.clientWidth;
 }
 
+// 月のカレンダー。できた数が多い日ほど色が濃い
+function createCalendar(month, date) {
+  const dates = datesOfMonthUntil(endOfMonth(`${month}-01`));
+  const cells = [1, 2, 3, 4, 5, 6, 0].map((day) => createElement('span', 'week-name', WEEKDAY_NAMES[day]));
+
+  // 1日が月曜日の列から何マス右かを、空のマスで埋める
+  const blanks = (weekdayOf(dates[0]) + 6) % 7;
+  for (let i = 0; i < blanks; i += 1) cells.push(createElement('span', '', ''));
+
+  dates.forEach((day) => {
+    const level = dayLevel(habits, day, date);
+    const color = level === null ? 'level-none' : `level-${level}`;
+    const cell = createElement('span', `day ${color}${day === date ? ' is-today' : ''}`, String(Number(day.slice(8))));
+    if (level !== null) {
+      const { planned, done } = countToday(habits, day);
+      cell.title = `${planned}件中 ${done}件できた`;
+      cell.setAttribute('aria-label', `${Number(day.slice(8))}日 ${cell.title}`);
+    }
+    cells.push(cell);
+  });
+  return cells;
+}
+
 function renderMonthOptions(months, month) {
   monthSelect.replaceChildren(...months.map((value) => {
     const [year, number] = value.split('-').map(Number);
@@ -297,6 +339,9 @@ function renderAnalysis(date) {
   renderMonthOptions(months, shownMonth);
 
   const { year, month, current, previous, previousEnd, perHabit } = summarizeMonth(habits, date, shownMonth);
+  document.getElementById('month-word').textContent =
+    monthMessage(current.done, month, shownMonth === date.slice(0, 7));
+  document.getElementById('calendar').replaceChildren(...createCalendar(shownMonth, date));
   document.getElementById('month-title').textContent = `${year}年${month}月のまとめ`;
 
   const [, previousMonth, previousDayNumber] = previousEnd.split('-').map(Number);
@@ -312,6 +357,7 @@ function renderAnalysis(date) {
   const empty = perHabit.length === 0;
   document.getElementById('stats-empty').hidden = !empty;
   document.getElementById('details').hidden = empty;
+  document.getElementById('table-details').hidden = empty;
   tableWrap.replaceChildren(createMonthTable(date, shownMonth));
   tableWrap.scrollLeft = 0;
   document.getElementById('stats-list').replaceChildren(...perHabit.map(createStatItem));

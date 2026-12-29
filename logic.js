@@ -185,6 +185,25 @@ function dayLevel(habits, date, today) {
   return done / planned < 0.5 ? 1 : 2;
 }
 
+// 通算日数。これまでにできた日の数（休んでも減らない）
+function countTotal(habit) {
+  return new Set(habit.doneDates).size;
+}
+
+// 連続日数の表示。0 のときは責めずに、これからの言葉にする
+function streakText(habit, today) {
+  const streak = countStreak(habit, today);
+  if (streak > 0) return `連続${streak}日`;
+  return countTotal(habit) > 0 ? '今日からまた再開' : '今日から始めよう';
+}
+
+// 分析画面のいちばん上のひとこと
+function monthMessage(done, month, isCurrent) {
+  const label = isCurrent ? '今月' : `${month}月`;
+  if (done > 0) return `${label}は${done}回できました`;
+  return isCurrent ? '今月はここから始めましょう' : `${label}の記録はありません`;
+}
+
 const SAMPLE_VERSION = 3; // サンプルの内容を変えたら増やす
 
 // count か月前の月の1日
@@ -246,6 +265,6 @@ if (typeof module !== 'undefined') {
   module.exports = {
     formatDate, previousDay, weekdayOf, isScheduled, changeWeekdays, countStreak, countToday,
     toggleDate, endOfMonth, sameDayLastMonth, summarizeMonth, compareText, cellMark,
-    createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus, dayLevel,
+    createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus, dayLevel, countTotal, streakText, monthMessage,
   };
 }

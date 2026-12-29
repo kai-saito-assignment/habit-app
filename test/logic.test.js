@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {
   formatDate, previousDay, weekdayOf, isScheduled, changeWeekdays, countStreak, countToday,
   toggleDate, endOfMonth, sameDayLastMonth, summarizeMonth, compareText, cellMark,
-  createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus, dayLevel,
+  createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus, dayLevel, countTotal, streakText, monthMessage,
 } = require('../logic.js');
 
 const MON_WED_FRI = [1, 3, 5];
@@ -187,6 +187,24 @@ test('1日の合計の色の濃さ', () => {
   assert.equal(level('2026-12-03'), 3);
   assert.equal(level('2026-12-30'), null);
   assert.equal(level('2026-11-30'), null);
+});
+
+test('通算日数は、休んでも減らない', () => {
+  const h = habit('2026-12-01', ['2026-12-01', '2026-12-02', '2026-12-20']);
+  assert.equal(countTotal(h), 3);
+  assert.equal(countStreak(h, '2026-12-29'), 0);
+});
+
+test('連続が0の日は、責めない言葉にする', () => {
+  assert.equal(streakText(habit('2026-12-01', ['2026-12-20']), '2026-12-29'), '今日からまた再開');
+  assert.equal(streakText(habit('2026-12-29', []), '2026-12-29'), '今日から始めよう');
+  assert.equal(streakText(habit('2026-12-01', ['2026-12-28']), '2026-12-29'), '連続1日');
+});
+
+test('今月のひとこと', () => {
+  assert.equal(monthMessage(42, 12, true), '今月は42回できました');
+  assert.equal(monthMessage(6, 9, false), '9月は6回できました');
+  assert.equal(monthMessage(0, 12, true), '今月はここから始めましょう');
 });
 
 // 画面での確認とは別に、危ない書き方が混ざっていないかも調べる
