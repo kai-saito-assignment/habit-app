@@ -26,6 +26,7 @@ habit-app/
 │   ├─ home.js         ホーム画面
 │   ├─ habits.js       習慣リスト画面
 │   ├─ analysis.js     分析画面
+│   ├─ sound.js        ボタンの効果音
 │   └─ main.js         全体のまとめ役（描き直し、メニュー、起動）
 ├─ test/
 │   └─ logic.test.js   自動テスト
