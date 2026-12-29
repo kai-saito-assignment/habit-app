@@ -38,6 +38,14 @@
       <p id="summary"></p>
       <p id="home-goal" class="note"></p>
       <ul id="home-list"></ul>
+      <div id="goal-card">
+        <h3>今月の目標</h3>
+        <div id="goal-bar" class="bar" aria-hidden="true"><div id="goal-fill" class="bar-fill"></div></div>
+        <p id="goal-forecast" class="note"></p>
+        <label id="goal-field">目標の回数（全部の習慣の合計）
+          <input id="goal-input" type="number" min="0" max="9999" inputmode="numeric">
+        </label>
+      </div>
     </section>
 
     <section id="habits" hidden>
@@ -57,14 +65,8 @@
       <p id="month-word"></p>
       <p id="stats-empty">習慣を追加すると、ここにグラフと表が表示されます。</p>
       <div id="details">
-        <div id="goal-card">
-          <p id="goal-text"></p>
-          <div id="goal-bar" class="bar" aria-hidden="true"><div id="goal-fill" class="bar-fill"></div></div>
-          <p id="goal-forecast" class="note"></p>
-          <label id="goal-field">今月の目標（回）
-            <input id="goal-input" type="number" min="0" max="9999" inputmode="numeric">
-          </label>
-        </div>
+        <p id="month-goal"></p>
+        <div id="month-goal-bar" class="bar" aria-hidden="true"><div id="month-goal-fill" class="bar-fill"></div></div>
         <h3>カレンダー</h3>
         <div id="calendar"></div>
         <p class="note">できた数が多い日ほど、濃い紫になります</p>

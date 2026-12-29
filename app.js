@@ -335,26 +335,39 @@ function createCalendar(month, date) {
   return cells;
 }
 
-// 目標のカード（分析画面）。目標を変えられるのは今月だけ
-function renderGoal(date, month, done) {
-  const isCurrent = month === date.slice(0, 7);
-  const goal = goalFor(goals, month);
-  document.getElementById('goal-text').textContent = goalText(goal, done, isCurrent);
+// 目標までの進み具合を、バーの長さで表す
+function setGoalBar(barId, fillId, goal, done) {
+  document.getElementById(barId).hidden = goal === 0;
+  document.getElementById(fillId).style.width = `${goal === 0 ? 0 : Math.min(done / goal, 1) * 100}%`;
+}
 
-  document.getElementById('goal-bar').hidden = goal === 0;
-  document.getElementById('goal-fill').style.width = `${goal === 0 ? 0 : Math.min(done / goal, 1) * 100}%`;
+// ホームの目標。残りの回数と、目標の入力欄（今月分）
+function renderHomeGoal(date) {
+  const goal = goalFor(goals, date.slice(0, 7));
+  const done = summarizeMonth(habits, date).current.done;
+  const empty = habits.length === 0;
+
+  document.getElementById('goal-card').hidden = empty;
+  document.getElementById('home-goal').textContent = empty ? '' : goalText(goal, done, true);
+  setGoalBar('goal-bar', 'goal-fill', goal, done);
 
   const notes = [];
-  if (isCurrent && habits.length > 0) {
+  if (!empty) {
     const { forecast, max } = forecastMonth(habits, date);
     if (forecast !== null) notes.push(`このペースなら月末は${forecast}回`);
     if (goal > max) notes.push(`今の曜日の設定では、最大${max}回です`);
   }
   document.getElementById('goal-forecast').textContent = notes.join('。');
 
-  document.getElementById('goal-field').hidden = !isCurrent;
   goalInput.value = goal === 0 ? '' : String(goal);
   goalInput.disabled = !canSave;
+}
+
+// 分析画面の目標は、結果を見るだけ
+function renderMonthGoal(date, month, done) {
+  const goal = goalFor(goals, month);
+  document.getElementById('month-goal').textContent = goalText(goal, done, month === date.slice(0, 7));
+  setGoalBar('month-goal-bar', 'month-goal-fill', goal, done);
 }
 
 function renderMonthOptions(months, month) {
@@ -376,7 +389,7 @@ function renderAnalysis(date) {
   const { year, month, current, previous, previousEnd, perHabit } = summarizeMonth(habits, date, shownMonth);
   document.getElementById('month-word').textContent =
     monthMessage(current.done, month, shownMonth === date.slice(0, 7));
-  renderGoal(date, shownMonth, current.done);
+  renderMonthGoal(date, shownMonth, current.done);
   document.getElementById('calendar').replaceChildren(...createCalendar(shownMonth, date));
   document.getElementById('month-title').textContent = `${year}年${month}月のまとめ`;
 
@@ -403,12 +416,8 @@ function renderAnalysis(date) {
 function render() {
   shownDate = today();
 
-  // ホームにも、今月の目標までの残りを出す
-  const goal = goalFor(goals, shownDate.slice(0, 7));
-  const monthDone = summarizeMonth(habits, shownDate).current.done;
-  document.getElementById('home-goal').textContent = goal === 0 ? '' : goalText(goal, monthDone, true);
-
   renderHome(shownDate);
+  renderHomeGoal(shownDate);
   manageList.replaceChildren(...habits.map(createManageItem));
   input.disabled = !canSave;
   document.getElementById('sample-notice').hidden = !habits.some((habit) => habit.isSample);

@@ -429,22 +429,19 @@ li {
   color: var(--sub);
 }
 
-/* 分析: 月の目標 */
+/* 月の目標。ホームは入力欄つきのカード、分析は結果だけ */
 #goal-card {
   max-width: 480px;
-  padding: 4px 16px 16px;
+  margin-top: 16px;
+  padding: 0 16px 16px;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 16px;
 }
 
-#goal-text {
-  font-size: 1.15rem;
-  font-weight: bold;
-}
-
 #goal-field {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -452,6 +449,15 @@ li {
 #goal-input {
   width: 7em;
   padding: 0 10px;
+}
+
+#month-goal {
+  font-size: 1.15rem;
+  font-weight: bold;
+}
+
+#month-goal-bar {
+  max-width: 480px;
 }
 
 /* 分析: カレンダー */
