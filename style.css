@@ -89,6 +89,42 @@ li {
   color: #b00020;
 }
 
+h2 {
+  font-size: 1.2rem;
+}
+
+.totals {
+  display: flex;
+  gap: 8px;
+}
+
+.totals div {
+  flex: 1;
+  padding: 12px;
+  background: #fff;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.totals dd {
+  margin: 4px 0 0;
+  font-size: 1.6rem;
+  font-weight: bold;
+}
+
+.bar {
+  width: 100%;
+  height: 12px;
+  background: #e1e7e4;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: #1f7a54;
+}
+
 #add-form {
   display: flex;
   gap: 8px;

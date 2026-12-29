@@ -92,6 +92,38 @@ function createHabitItem(habit, date) {
   return item;
 }
 
+function createStatItem(habit) {
+  const item = document.createElement('li');
+
+  const name = document.createElement('span');
+  name.className = 'name';
+  name.textContent = habit.name;
+
+  const count = document.createElement('span');
+  count.textContent = `${habit.days}日中 ${habit.done}日`;
+
+  // 棒グラフ: 外側の枠の中で、達成した割合だけ内側を塗る
+  const bar = document.createElement('div');
+  bar.className = 'bar';
+  bar.setAttribute('aria-hidden', 'true'); // 同じ内容は上の文字で読める
+  const fill = document.createElement('div');
+  fill.className = 'bar-fill';
+  fill.style.width = `${habit.days === 0 ? 0 : (habit.done / habit.days) * 100}%`;
+  bar.append(fill);
+
+  item.append(name, count, bar);
+  return item;
+}
+
+function renderAnalysis(date) {
+  const result = summarizeMonth(habits, date);
+  document.getElementById('month-title').textContent = `${result.month}月のまとめ`;
+  document.getElementById('total-done').textContent = `${result.totalDone}回`;
+  document.getElementById('perfect-days').textContent = `${result.perfectDays}日`;
+  document.getElementById('stats-empty').hidden = result.perHabit.length > 0;
+  document.getElementById('stats-list').replaceChildren(...result.perHabit.map(createStatItem));
+}
+
 function render() {
   shownDate = today();
 
@@ -103,6 +135,7 @@ function render() {
 
   list.replaceChildren(...habits.map((habit) => createHabitItem(habit, shownDate)));
   input.disabled = !canSave;
+  renderAnalysis(shownDate);
 }
 
 form.addEventListener('submit', (event) => {

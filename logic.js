@@ -40,7 +40,38 @@ function toggleDate(doneDates, today) {
   return [...doneDates, today];
 }
 
+// 今月の1日から今日までの日付の一覧
+function datesOfMonthUntil(today) {
+  const yearMonth = today.slice(0, 8); // 'YYYY-MM-'
+  const lastDay = Number(today.slice(8));
+  return Array.from({ length: lastDay }, (_, i) => yearMonth + String(i + 1).padStart(2, '0'));
+}
+
+// 今月の集計。'YYYY-MM-DD' は文字のまま大小比較すると日付の順になる
+function summarizeMonth(habits, today) {
+  const dates = datesOfMonthUntil(today);
+
+  // 習慣ごと: 追加日より前の日は数えない
+  const perHabit = habits.map((habit) => {
+    const activeDates = dates.filter((date) => date >= habit.createdAt);
+    const done = activeDates.filter((date) => habit.doneDates.includes(date)).length;
+    return { name: habit.name, done, days: activeDates.length };
+  });
+
+  const totalDone = perHabit.reduce((sum, item) => sum + item.done, 0);
+
+  // 全部できた日: その日にあった習慣が1個以上あり、すべて達成した日
+  const perfectDays = dates.filter((date) => {
+    const active = habits.filter((habit) => habit.createdAt <= date);
+    return active.length > 0 && active.every((habit) => habit.doneDates.includes(date));
+  }).length;
+
+  return { month: Number(today.slice(5, 7)), totalDone, perfectDays, perHabit };
+}
+
 // Node.js のテストから読み込めるようにする（ブラウザでは何もしない）
 if (typeof module !== 'undefined') {
-  module.exports = { formatDate, previousDay, countStreak, countDoneOn, toggleDate };
+  module.exports = {
+    formatDate, previousDay, countStreak, countDoneOn, toggleDate, datesOfMonthUntil, summarizeMonth,
+  };
 }
