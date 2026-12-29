@@ -4,10 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>習慣化アプリ</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <main>
+    <!-- 上に固定する見出しと、ハンバーガーメニュー -->
     <header class="app-header">
       <button type="button" id="menu-button" aria-label="メニュー" aria-expanded="false" aria-controls="menu">
         <span></span><span></span><span></span>
@@ -21,6 +22,7 @@
       </nav>
     </header>
 
+    <!-- お知らせ（どの画面でも表示） -->
     <p id="message" role="alert"></p>
 
     <div id="sample-notice" hidden>
@@ -28,6 +30,7 @@
       <button type="button" id="delete-samples" class="delete-button">サンプルデータを削除</button>
     </div>
 
+    <!-- ホーム: 日付を選んで記録する（js/home.js） -->
     <section id="home">
       <p class="today-banner">今日 <strong id="today-label"></strong></p>
       <div class="date-field">
@@ -48,6 +51,7 @@
       </div>
     </section>
 
+    <!-- 習慣リスト: 追加・削除・曜日・メモ（js/habits.js） -->
     <section id="habits" hidden>
       <form id="add-form">
         <input id="habit-name" type="text" maxlength="30" placeholder="習慣の名前" aria-label="習慣の名前" autocomplete="off">
@@ -57,6 +61,7 @@
       <ul id="manage-list"></ul>
     </section>
 
+    <!-- 分析: 見るだけの画面（js/analysis.js） -->
     <section id="analysis" hidden>
       <label class="month-filter">表示する月
         <select id="month-select"></select>
@@ -97,7 +102,13 @@
     </section>
   </main>
 
-  <script src="logic.js"></script>
-  <script src="app.js"></script>
+  <!-- 読み込む順番に意味がある。後のファイルは、前のファイルの関数を使う -->
+  <script src="js/logic.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/habits.js"></script>
+  <script src="js/analysis.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@ const {
   formatDate, previousDay, weekdayOf, isScheduled, changeWeekdays, countStreak, countToday,
   toggleDate, endOfMonth, sameDayLastMonth, summarizeMonth, compareText, cellMark,
   createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus, dayLevel, countTotal, streakText, monthMessage, goalFor, goalText, forecastMonth,
-} = require('../logic.js');
+} = require('../js/logic.js');
 
 const MON_WED_FRI = [1, 3, 5];
 
@@ -232,7 +232,22 @@ test('月末の見込み: 昨日までの割合が続くとして数える', () 
 });
 
 // 画面での確認とは別に、危ない書き方が混ざっていないかも調べる
-test('タグ対策: app.js で文字をHTMLとして解釈する書き方を使っていない', () => {
-  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'app.js'), 'utf8');
-  assert.doesNotMatch(source, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
+test('タグ対策: 文字をHTMLとして解釈する書き方を使っていない', () => {
+  const fs = require('node:fs');
+  const folder = require('node:path').join(__dirname, '..', 'js');
+  for (const name of fs.readdirSync(folder)) {
+    const source = fs.readFileSync(require('node:path').join(folder, name), 'utf8');
+    assert.doesNotMatch(source, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/, name);
+  }
+});
+
+// ブラウザは js/ のファイルをまとめて1つの空間で読むので、名前の重なりをまとめて調べる
+test('画面のファイル同士で、同じ名前を二重に定義していない', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const files = [...html.matchAll(/<script src="([^"]+)"/g)].map((match) => match[1]);
+  const source = files.map((file) => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
+  assert.doesNotThrow(() => new (require('node:vm').Script)(source));
 });
