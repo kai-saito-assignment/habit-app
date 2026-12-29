@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {
   formatDate, previousDay, weekdayOf, isScheduled, changeWeekdays, countStreak, countToday,
   toggleDate, endOfMonth, sameDayLastMonth, summarizeMonth, compareText, cellMark,
-  createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus, dayLevel, countTotal, streakText, monthMessage,
+  createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus, dayLevel, countTotal, streakText, monthMessage, goalFor, goalText, forecastMonth,
 } = require('../logic.js');
 
 const MON_WED_FRI = [1, 3, 5];
@@ -205,6 +205,30 @@ test('今月のひとこと', () => {
   assert.equal(monthMessage(42, 12, true), '今月は42回できました');
   assert.equal(monthMessage(6, 9, false), '9月は6回できました');
   assert.equal(monthMessage(0, 12, true), '今月はここから始めましょう');
+});
+
+test('月の目標: 決めていない月は直前の目標を引き継ぐ', () => {
+  const goals = { '2026-10': 40, '2026-12': 60 };
+  assert.equal(goalFor(goals, '2026-09'), 0);
+  assert.equal(goalFor(goals, '2026-11'), 40);
+  assert.equal(goalFor(goals, '2027-01'), 60);
+  assert.equal(goalFor({ '2026-12': 0 }, '2026-12'), 0);
+  assert.equal(goalFor({ '2026-12': '<b>' }, '2026-12'), 0);
+});
+
+test('月の目標の文章', () => {
+  assert.equal(goalText(40, 33, true), '目標40回まで、あと7回');
+  assert.equal(goalText(40, 41, true), '目標の40回を達成しました！');
+  assert.equal(goalText(40, 6, false), '目標40回のうち6回できました');
+  assert.equal(goalText(0, 6, true), '目標を入れると、あと何回かが分かります');
+});
+
+test('月末の見込み: 昨日までの割合が続くとして数える', () => {
+  // 12/1〜12/28 のうち14日できた（半分）。残りは 12/29〜31 の3日
+  const done = Array.from({ length: 14 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`);
+  const result = forecastMonth([habit('2026-12-01', done)], '2026-12-29');
+  assert.deepEqual(result, { forecast: 16, max: 17 });
+  assert.equal(forecastMonth([habit('2026-12-29', [])], '2026-12-29').forecast, null);
 });
 
 // 画面での確認とは別に、危ない書き方が混ざっていないかも調べる

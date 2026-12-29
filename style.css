@@ -161,9 +161,9 @@ nav button[aria-pressed="true"],
   border-radius: 16px;
 }
 
-/* display を指定した要素は、hidden でも隠れるようにする */
-#sample-notice[hidden] {
-  display: none;
+/* display を指定した要素も、hidden が付いていれば隠す */
+[hidden] {
+  display: none !important;
 }
 
 /* カードの一覧 */
@@ -376,6 +376,31 @@ li {
 .note {
   font-size: 0.8rem;
   color: var(--sub);
+}
+
+/* 分析: 月の目標 */
+#goal-card {
+  max-width: 480px;
+  padding: 4px 16px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+#goal-text {
+  font-size: 1.15rem;
+  font-weight: bold;
+}
+
+#goal-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#goal-input {
+  width: 7em;
+  padding: 0 10px;
 }
 
 /* 分析: カレンダー */

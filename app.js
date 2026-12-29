@@ -15,6 +15,9 @@ const addWeekdays = document.getElementById('add-weekdays');
 const tableWrap = document.getElementById('table-wrap');
 
 let habits = [];
+let goals = {}; // 月ごとの目標回数（例: { '2026-12': 60 }）
+let goalsAreSample = false; // サンプルの目標なら、サンプルと一緒に削除する
+const goalInput = document.getElementById('goal-input');
 let canSave = true; // 保存データが読めないときは false にして、上書きを防ぐ
 let shownDate = ''; // いま画面に表示している日付
 let justDone = ''; // 直前に「できた」を押した習慣（押した手ごたえを出すため）
@@ -48,6 +51,8 @@ function load() {
       throw new Error('保存データの形が違います');
     }
     habits = data.habits;
+    goals = data.goals && typeof data.goals === 'object' ? data.goals : {};
+    goalsAreSample = data.goalsAreSample === true;
     canSave = true;
     message.textContent = '';
     // 保存がまだ無い（初めて開いた）ときだけ、サンプルを入れる。
@@ -62,8 +67,15 @@ function load() {
         save();
       }
     }
+    // サンプルを表示していて目標がまだ無ければ、サンプルの目標を入れる
+    if ((text === null || data.goals === undefined) && habits.some((habit) => habit.isSample)) {
+      goals = createSampleGoals(today());
+      goalsAreSample = true;
+      save();
+    }
   } catch (error) {
     habits = [];
+    goals = {};
     canSave = false;
     message.textContent = '保存データを読み込めませんでした。データを守るため、追加はできません。';
   }
@@ -71,7 +83,7 @@ function load() {
 
 function save() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ habits }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ habits, goals, goalsAreSample }));
     message.textContent = '';
   } catch (error) {
     message.textContent = '保存できませんでした。ページを閉じると記録が消える可能性があります。';
@@ -322,6 +334,28 @@ function createCalendar(month, date) {
   return cells;
 }
 
+// 目標のカード（分析画面）。目標を変えられるのは今月だけ
+function renderGoal(date, month, done) {
+  const isCurrent = month === date.slice(0, 7);
+  const goal = goalFor(goals, month);
+  document.getElementById('goal-text').textContent = goalText(goal, done, isCurrent);
+
+  document.getElementById('goal-bar').hidden = goal === 0;
+  document.getElementById('goal-fill').style.width = `${goal === 0 ? 0 : Math.min(done / goal, 1) * 100}%`;
+
+  const notes = [];
+  if (isCurrent && habits.length > 0) {
+    const { forecast, max } = forecastMonth(habits, date);
+    if (forecast !== null) notes.push(`このペースなら月末は${forecast}回`);
+    if (goal > max) notes.push(`今の曜日の設定では、最大${max}回です`);
+  }
+  document.getElementById('goal-forecast').textContent = notes.join('。');
+
+  document.getElementById('goal-field').hidden = !isCurrent;
+  goalInput.value = goal === 0 ? '' : String(goal);
+  goalInput.disabled = !canSave;
+}
+
 function renderMonthOptions(months, month) {
   monthSelect.replaceChildren(...months.map((value) => {
     const [year, number] = value.split('-').map(Number);
@@ -341,6 +375,7 @@ function renderAnalysis(date) {
   const { year, month, current, previous, previousEnd, perHabit } = summarizeMonth(habits, date, shownMonth);
   document.getElementById('month-word').textContent =
     monthMessage(current.done, month, shownMonth === date.slice(0, 7));
+  renderGoal(date, shownMonth, current.done);
   document.getElementById('calendar').replaceChildren(...createCalendar(shownMonth, date));
   document.getElementById('month-title').textContent = `${year}年${month}月のまとめ`;
 
@@ -375,6 +410,11 @@ function render() {
   } else {
     summary.textContent = `今日の達成 ${done} / ${planned}`;
   }
+
+  // ホームにも、今月の目標までの残りを出す
+  const goal = goalFor(goals, shownDate.slice(0, 7));
+  const monthDone = summarizeMonth(habits, shownDate).current.done;
+  document.getElementById('home-goal').textContent = goal === 0 ? '' : goalText(goal, monthDone, true);
 
   todayList.replaceChildren(...habits.map((habit) => createTodayItem(habit, shownDate)));
   renderPast(shownDate);
@@ -417,6 +457,19 @@ document.getElementById('delete-samples').addEventListener('click', () => {
   const ok = confirm('サンプルの習慣をすべて削除しますか？\nサンプルの記録も集計から消えます。自分で追加した習慣は残ります。');
   if (!ok) return;
   habits = removeSampleHabits(habits);
+  if (goalsAreSample) {
+    goals = {};
+    goalsAreSample = false;
+  }
+  save();
+  render();
+});
+
+goalInput.addEventListener('change', () => {
+  const value = Math.floor(Number(goalInput.value));
+  // 空欄や0は「目標なし」。大きすぎる数は9999にする
+  goals[today().slice(0, 7)] = value > 0 ? Math.min(value, 9999) : 0;
+  goalsAreSample = false;
   save();
   render();
 });

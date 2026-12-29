@@ -204,6 +204,38 @@ function monthMessage(done, month, isCurrent) {
   return isCurrent ? '今月はここから始めましょう' : `${label}の記録はありません`;
 }
 
+// その月の目標回数。その月に決めていなければ、直前に決めた月の目標を引き継ぐ（0 は目標なし）
+function goalFor(goals, month) {
+  const latest = Object.keys(goals).filter((key) => key <= month).sort().pop();
+  const goal = latest ? goals[latest] : 0;
+  return Number.isInteger(goal) && goal > 0 ? goal : 0;
+}
+
+// 目標と実績から、表示する文章を作る
+function goalText(goal, done, isCurrent) {
+  if (goal === 0) return isCurrent ? '目標を入れると、あと何回かが分かります' : 'この月の目標はありません';
+  if (done >= goal) return `目標の${goal}回を達成しました！`;
+  return isCurrent ? `目標${goal}回まで、あと${goal - done}回` : `目標${goal}回のうち${done}回できました`;
+}
+
+// 今月の見込み。
+// forecast: 昨日までのできた割合が、残りの予定でも続いた場合の回数（記録が足りなければ null）
+// max: 残りを全部できた場合の回数
+function forecastMonth(habits, today) {
+  const dates = datesOfMonthUntil(endOfMonth(today));
+  const past = countPeriod(habits, dates.filter((date) => date < today));
+  const rest = countPeriod(habits, dates.filter((date) => date >= today));
+  const done = past.done + rest.done;
+  const remaining = rest.planned - rest.done;
+  const forecast = past.planned === 0 ? null : done + Math.round((past.done / past.planned) * remaining);
+  return { forecast, max: done + remaining };
+}
+
+// サンプル用の目標。サンプルの最初の月から引き継がれる
+function createSampleGoals(today) {
+  return { [firstDayMonthsBefore(today, 3).slice(0, 7)]: 55 };
+}
+
 const SAMPLE_VERSION = 3; // サンプルの内容を変えたら増やす
 
 // count か月前の月の1日
@@ -265,6 +297,6 @@ if (typeof module !== 'undefined') {
   module.exports = {
     formatDate, previousDay, weekdayOf, isScheduled, changeWeekdays, countStreak, countToday,
     toggleDate, endOfMonth, sameDayLastMonth, summarizeMonth, compareText, cellMark,
-    createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus, dayLevel, countTotal, streakText, monthMessage,
+    createSampleHabits, removeSampleHabits, upgradeSamples, listMonths, dateStatus, dayLevel, countTotal, streakText, monthMessage, goalFor, goalText, forecastMonth, createSampleGoals,
   };
 }
