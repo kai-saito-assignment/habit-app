@@ -7,7 +7,7 @@
   --card: rgba(255, 255, 255, 0.06);
   --line: rgba(150, 160, 255, 0.24);
   --text: #eef0ff;
-  --sub: #a7acd1;
+  --sub: #c3c7e6;
   --violet: #8b5cf6;
   --cyan: #22d3ee;
   --gradient: linear-gradient(135deg, #7c3aed, #4f46e5 50%, #0891b2);
@@ -584,6 +584,75 @@ tr.total td {
   border-top: 2px solid var(--violet);
 }
 
+/* 分析: まとまりごとに枠で区切る */
+.panel {
+  margin-top: 20px;
+  padding: 16px;
+  background: #121530;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--sub);
+}
+
+/* 見出しは左に色の線を付けて、区切りを分かりやすくする */
+.panel h3 {
+  margin: 0 0 14px;
+  padding-left: 10px;
+  font-size: 1.05rem;
+  color: var(--text);
+  border-left: 4px solid var(--cyan);
+}
+
+.panel .note {
+  margin-bottom: 0;
+  line-height: 1.7;
+}
+
+.summary-panel {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(8, 145, 178, 0.18)), #121530;
+}
+
+.summary-panel #month-word {
+  margin: 8px 0 12px;
+  font-size: 1.7rem;
+}
+
+#calendar {
+  margin: 0 auto;
+}
+
+/* 枠の中の習慣は、枠を重ねずに線で区切る */
+#stats-list {
+  margin: 0;
+}
+
+#stats-list li {
+  margin: 0;
+  padding: 14px 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+}
+
+#stats-list li:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+#stats-list li:last-child {
+  padding-bottom: 0;
+}
+
+#table-wrap {
+  margin-top: 12px;
+}
+
 /* パソコンなど、幅が768px以上の画面は横長にする（スマホには影響しない） */
 @media (min-width: 768px) {
   main {
@@ -602,18 +671,23 @@ tr.total td {
 
   /* 習慣のカードを、幅に合わせて横に並べる */
   #home-list,
-  #manage-list,
-  #stats-list {
+  #manage-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 12px;
   }
 
   #home-list li,
-  #manage-list li,
-  #stats-list li {
+  #manage-list li {
     align-content: flex-start;
     margin-bottom: 0;
+  }
+
+  /* カレンダーと習慣ごとのグラフを横に並べる */
+  #details {
+    display: grid;
+    grid-template-columns: minmax(300px, 440px) 1fr;
+    gap: 20px;
   }
 
   table {
