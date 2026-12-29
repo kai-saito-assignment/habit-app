@@ -8,13 +8,18 @@
 </head>
 <body>
   <main>
-    <h1>習慣化アプリ</h1>
-
-    <nav>
-      <button type="button" data-view="home" aria-pressed="true">ホーム</button>
-      <button type="button" data-view="habits" aria-pressed="false">習慣リスト</button>
-      <button type="button" data-view="analysis" aria-pressed="false">分析</button>
-    </nav>
+    <header class="app-header">
+      <button type="button" id="menu-button" aria-label="メニュー" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span><span></span>
+      </button>
+      <h1>習慣化アプリ</h1>
+      <span id="current-view">ホーム</span>
+      <nav id="menu" hidden>
+        <button type="button" data-view="home" aria-pressed="true">ホーム</button>
+        <button type="button" data-view="habits" aria-pressed="false">習慣リスト</button>
+        <button type="button" data-view="analysis" aria-pressed="false">分析</button>
+      </nav>
+    </header>
 
     <p id="message" role="alert"></p>
 

@@ -492,7 +492,29 @@ function setupTabs(attribute, onChange) {
     });
   });
 }
-setupTabs('data-view', scrollToToday); // 隠れている間は位置を合わせられないので、表示した後に行う
+// ハンバーガーメニューの開け閉め
+const menu = document.getElementById('menu');
+const menuButton = document.getElementById('menu-button');
+function setMenu(open) {
+  menu.hidden = !open;
+  menuButton.setAttribute('aria-expanded', String(open));
+}
+menuButton.addEventListener('click', () => setMenu(menu.hidden));
+// メニューの外を押すか、Esc キーで閉じる
+document.addEventListener('click', (event) => {
+  if (!menu.contains(event.target) && !menuButton.contains(event.target)) setMenu(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setMenu(false);
+});
+
+setupTabs('data-view', () => {
+  const current = menu.querySelector('[aria-pressed="true"]');
+  document.getElementById('current-view').textContent = current.textContent;
+  setMenu(false);
+  window.scrollTo(0, 0);
+  scrollToToday(); // 隠れている間は位置を合わせられないので、表示した後に行う
+});
 
 // 開いたまま日付が変わったら表示を更新する
 function refreshIfDateChanged() {
