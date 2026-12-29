@@ -10,5 +10,10 @@
 未実施
 
 ## 進み具合
-- 手順1（DESIGN.md）: 作成。確認待ち
+- 手順1（DESIGN.md）: 完了
   - 依頼文に書かれていなかったので追加した決めごと: 名前は30文字まで・空は不可、保存データが壊れたら上書きしない、開いたまま日付が変わったら表示を更新
+- 手順2（空のアプリを公開）: 完了
+  - アプリのURL: https://habit-app-one-iota.vercel.app/
+  - GitHubのURL: https://github.com/kai-saito-assignment/habit-app
+  - 公開URLを開いて「準備中です。」の表示を確認
+  - 工夫: 公開リポジトリに普段のメールアドレスが残らないよう、GitHubの非公開用アドレスを使った
